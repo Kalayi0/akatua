@@ -1,38 +1,29 @@
-import { Check, ChevronDown, Copy, Share2, TriangleAlert } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { parseCedis, type Slip } from "../lib/akatua.js";
-import {
-  cedisToSlider,
-  formatCedis,
-  monthName,
-  rates,
-  sliderToCedis,
-  type Inputs,
-} from "../lib/pay";
-import { Card, Money, Pill, SectionHeading, cx } from "./ui";
+import { cedisToSlider, formatCedis, monthName, sliderToCedis, type Inputs } from "../lib/pay";
+import { Field, Money, cx, inputClass } from "./ui";
 
 type AmountKey = "basic" | "allowances" | "bonus" | "bonusEarlier" | "overtime" | "tier3";
 
-/** A cedi field that keeps what the person typed, and only reports a value
- * upward once it parses. */
+/** A cedi field that keeps what the person typed, and reports a value upward
+ * only once it parses. */
 function AmountField({
   label,
   hint,
   value,
   onChange,
-  big = false,
+  large = false,
 }: {
   label: string;
   hint?: string;
   value: number;
   onChange: (pesewas: number) => void;
-  big?: boolean;
+  large?: boolean;
 }) {
   const id = useId();
   const [text, setText] = useState(value ? formatCedis(value) : "");
   const [error, setError] = useState("");
   const [lastValue, setLastValue] = useState(value);
-  // Follow changes made elsewhere (the slider, "use this salary").
   if (value !== lastValue) {
     setLastValue(value);
     let current: number | null = null;
@@ -45,25 +36,17 @@ function AmountField({
   }
 
   return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink">
-        {label}
-      </label>
-      <div
-        className={cx(
-          "flex items-center rounded-xl border bg-sunk transition-all duration-200 focus-within:border-gold focus-within:bg-surface focus-within:shadow-[0_0_0_4px_color-mix(in_srgb,var(--gold)_18%,transparent)]",
-          error ? "border-tax" : "border-line",
-        )}
-      >
-        <span className="pl-3.5 text-sm font-medium text-faint">GH₵</span>
+    <Field id={id} label={label} hint={error ? undefined : hint}>
+      <div className="relative">
+        <span className="num pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-faint">GH₵</span>
         <input
           id={id}
           inputMode="decimal"
           autoComplete="off"
-          placeholder="0"
+          placeholder="0.00"
           value={text}
           aria-invalid={!!error}
-          aria-describedby={error ? `${id}-e` : hint ? `${id}-h` : undefined}
+          aria-describedby={error ? `${id}-e` : undefined}
           onChange={(e) => {
             const t = e.target.value;
             setText(t);
@@ -77,66 +60,54 @@ function AmountField({
               const v = parseCedis(t);
               if (v < 0) throw new Error();
               if (v > 10_000_000_00) {
-                setError("That is more than Akatua handles.");
+                setError("That is more than this calculator handles.");
                 return;
               }
               setError("");
               setLastValue(v);
               onChange(v);
             } catch {
-              setError("Type an amount like 2,500 or 2500.50.");
+              setError("Use figures only, like 2,500 or 2500.50.");
             }
           }}
-          className={cx(
-            "tabular w-full min-w-0 bg-transparent px-2.5 py-3 text-ink outline-none placeholder:text-faint",
-            big ? "font-serif text-2xl font-semibold" : "text-lg",
-          )}
+          className={cx(inputClass, "w-full pl-12", large && "py-2.5 text-xl font-medium", error && "border-tax")}
         />
       </div>
-      {error ? (
-        <p id={`${id}-e`} className="mt-1.5 text-sm text-tax" role="alert">
+      {error && (
+        <p id={`${id}-e`} className="mt-1 text-xs text-tax" role="alert">
           {error}
         </p>
-      ) : (
-        hint && (
-          <p id={`${id}-h`} className="mt-1.5 text-sm text-faint">
-            {hint}
-          </p>
-        )
       )}
-    </div>
+    </Field>
   );
 }
 
-function Toggle({
-  checked,
-  onChange,
-  label,
-  hint,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-  hint: string;
-}) {
+function Check({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint: string }) {
   return (
-    <label className="flex cursor-pointer items-start justify-between gap-4 rounded-xl px-1 py-2">
-      <span>
-        <span className="block text-sm font-semibold text-ink">{label}</span>
-        <span className="block text-sm text-faint">{hint}</span>
-      </span>
-      <span className="relative mt-0.5 inline-flex shrink-0">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={checked}
-          onChange={(e) => onChange(e.target.checked)}
-          className="peer sr-only"
-        />
-        <span className="h-7 w-12 rounded-full bg-line transition-colors duration-300 peer-checked:bg-take peer-focus-visible:ring-4 peer-focus-visible:ring-gold/40" />
-        <span className="absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow transition-transform duration-300 ease-[var(--ease-spring)] peer-checked:translate-x-5" />
+    <label className="flex cursor-pointer gap-3 py-1">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-1 h-4 w-4 shrink-0 accent-[var(--ink)]"
+      />
+      <span className="text-sm">
+        <span className="text-ink">{label}</span> <span className="text-faint">— {hint}</span>
       </span>
     </label>
+  );
+}
+
+function Line({ label, note, children, bold = false }: { label: string; note?: string; children: ReactNode; bold?: boolean }) {
+  return (
+    <div className={cx("py-1.5", bold && "font-semibold")}>
+      <div className="flex items-baseline">
+        <span className="shrink-0 text-ink">{label}</span>
+        <span className="leader" aria-hidden="true" />
+        <span className="shrink-0 text-right text-ink">{children}</span>
+      </div>
+      {note && <p className="text-xs text-faint">{note}</p>}
+    </div>
   );
 }
 
@@ -160,38 +131,6 @@ function payslipText(slip: Slip): string {
   return out.join("\n");
 }
 
-function Row({
-  label,
-  note,
-  children,
-  strong = false,
-  dot,
-}: {
-  label: string;
-  note?: string;
-  children: ReactNode;
-  strong?: boolean;
-  dot?: string;
-}) {
-  return (
-    <div
-      className={cx(
-        "flex items-start justify-between gap-4 py-2.5",
-        strong ? "border-t-2 border-ink/80 font-semibold" : "border-t border-line",
-      )}
-    >
-      <div className="min-w-0">
-        <span className="flex items-center gap-2 text-ink">
-          {dot && <span className={cx("h-2 w-2 shrink-0 rounded-full", dot)} />}
-          {label}
-        </span>
-        {note && <span className="block text-sm text-faint">{note}</span>}
-      </div>
-      <div className="shrink-0 text-right text-ink">{children}</div>
-    </div>
-  );
-}
-
 export function Calculator({
   inputs,
   set,
@@ -203,275 +142,217 @@ export function Calculator({
   slip: Slip | null;
   error: string | null;
 }) {
-  const [more, setMore] = useState(
-    !!(inputs.bonus || inputs.overtime || inputs.tier3 || inputs.junior || inputs.nonResident),
-  );
-  const [shared, setShared] = useState("");
+  const [more, setMore] = useState(!!(inputs.bonus || inputs.overtime || inputs.tier3 || inputs.junior || inputs.nonResident));
+  const [copied, setCopied] = useState("");
   const sliderPos = cedisToSlider(inputs.basic / 100);
   const amount = (k: AmountKey) => (v: number) => set({ [k]: v } as Partial<Inputs>);
 
-  const share = async () => {
+  const copy = async () => {
     if (!slip) return;
-    const text = payslipText(slip);
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ title: "My payslip", text });
-        setShared("Shared.");
-      } else {
-        await navigator.clipboard.writeText(text);
-        setShared("Copied. Paste it into WhatsApp or an email.");
-      }
+      await navigator.clipboard.writeText(payslipText(slip));
+      setCopied("Copied — paste it into WhatsApp or an email.");
     } catch {
-      setShared("");
+      setCopied("Copying was blocked by the browser.");
     }
-    setTimeout(() => setShared(""), 3500);
+    setTimeout(() => setCopied(""), 3500);
   };
 
+  const deductions = slip ? slip.gross - slip.net : 0;
+  const per100 = (v: number) => (slip && slip.gross ? (v / slip.gross) * 100 : 0);
   const parts = slip
     ? [
-        { key: "take", label: "Take-home", value: slip.net, color: "bg-take" },
-        { key: "paye", label: "PAYE", value: slip.paye, color: "bg-tax" },
-        { key: "flat", label: "Bonus & overtime tax", value: slip.bonus_tax + slip.overtime_tax, color: "bg-flat" },
-        { key: "ssnit", label: "SSNIT", value: slip.ssnit_employee, color: "bg-ssnit" },
-        { key: "tier3", label: "Tier 3", value: slip.pay.tier3, color: "bg-tier3" },
+        { key: "keep", label: "you keep", value: slip.net, bar: "bg-keep", text: "text-keep" },
+        { key: "paye", label: "PAYE", value: slip.paye, bar: "bg-tax", text: "text-tax" },
+        { key: "flat", label: "tax on bonus and overtime", value: slip.bonus_tax + slip.overtime_tax, bar: "bg-other", text: "text-other" },
+        { key: "ssnit", label: "SSNIT", value: slip.ssnit_employee, bar: "bg-pension", text: "text-pension" },
+        { key: "tier3", label: "Tier 3", value: slip.pay.tier3, bar: "bg-pension/50", text: "text-pension" },
       ].filter((p) => p.value > 0)
     : [];
-  const pct = (v: number) => (slip && slip.gross ? (v / slip.gross) * 100 : 0);
 
   return (
-    <section id="calculator" aria-labelledby="calc-title" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <SectionHeading id="calc-title" eyebrow="Calculator" title="Your payslip, as you type.">
-        Start with the basic salary. Everything below updates as you type or drag.
-      </SectionHeading>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_1fr] lg:items-start">
-        {/* Inputs */}
-        <Card className="lg:sticky lg:top-24">
-          <div className="space-y-5">
-            <AmountField label="Basic salary, per month" value={inputs.basic} onChange={amount("basic")} big />
-            <div>
-              <input
-                type="range"
-                min={0}
-                max={1000}
-                value={sliderPos}
-                aria-label="Basic salary"
-                aria-valuetext={`GH₵ ${formatCedis(inputs.basic)}`}
-                onChange={(e) => set({ basic: sliderToCedis(Number(e.target.value)) * 100 })}
-                className="slider"
-                style={{ ["--fill" as string]: `${sliderPos / 10}%` }}
-              />
-              <div className="mt-1 flex justify-between text-xs text-faint">
-                <span>GH₵ 300</span>
-                <span>GH₵ 5,000</span>
-                <span>GH₵ 100,000</span>
-              </div>
-            </div>
-            <AmountField
-              label="Taxable allowances"
-              hint="Transport, rent, fuel and the like, paid in cash."
-              value={inputs.allowances}
-              onChange={amount("allowances")}
-            />
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-ink" htmlFor="month">
-                Month
-              </label>
-              <input
-                id="month"
-                type="month"
-                value={inputs.month}
-                min="2025-01"
-                onChange={(e) => e.target.value && set({ month: e.target.value })}
-                className="w-full rounded-xl border border-line bg-sunk px-3.5 py-3 text-ink outline-none focus:border-gold"
-              />
-            </div>
-
-            <div className="border-t border-line pt-3">
-              <button
-                type="button"
-                onClick={() => setMore((m) => !m)}
-                aria-expanded={more}
-                className="flex w-full items-center justify-between py-2 text-left text-sm font-semibold text-ink"
-              >
-                Bonus, overtime, Tier 3, non-resident
-                <ChevronDown className={cx("h-5 w-5 text-faint transition-transform duration-300", more && "rotate-180")} />
-              </button>
-              <div
-                className={cx(
-                  "grid transition-all duration-500 ease-[var(--ease-out-soft)]",
-                  more ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-                )}
-              >
-                <div className="min-h-0 overflow-hidden" inert={!more}>
-                  <div className="space-y-4 pt-3">
-                    <AmountField label="Bonus this month" value={inputs.bonus} onChange={amount("bonus")} />
-                    <AmountField
-                      label="Bonus already paid this year"
-                      hint="Only 15% of a year's basic gets the 5% rate, across the year."
-                      value={inputs.bonusEarlier}
-                      onChange={amount("bonusEarlier")}
-                    />
-                    <AmountField label="Overtime" value={inputs.overtime} onChange={amount("overtime")} />
-                    <AmountField
-                      label="Tier 3, voluntary pension"
-                      hint="Tax relief up to 16.5% of basic."
-                      value={inputs.tier3}
-                      onChange={amount("tier3")}
-                    />
-                    <Toggle
-                      label="Junior staff"
-                      hint="Overtime may be taxed at 5–10% instead."
-                      checked={inputs.junior}
-                      onChange={(v) => set({ junior: v })}
-                    />
-                    <Toggle
-                      label="Non-resident"
-                      hint="Taxed at a flat 25%."
-                      checked={inputs.nonResident}
-                      onChange={(v) => set({ nonResident: v })}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+    <div id="payslip" className="grid gap-10 pb-14 lg:grid-cols-[340px_1fr] lg:gap-14">
+      {/* The form */}
+      <form className="space-y-5" onSubmit={(e) => e.preventDefault()} aria-label="Pay for the month">
+        <div>
+          <AmountField label="Basic salary (monthly)" value={inputs.basic} onChange={amount("basic")} large />
+          <input
+            type="range"
+            min={0}
+            max={1000}
+            value={sliderPos}
+            aria-label="Basic salary"
+            aria-valuetext={`GH₵ ${formatCedis(inputs.basic)}`}
+            onChange={(e) => set({ basic: sliderToCedis(Number(e.target.value)) * 100 })}
+            className="slider mt-2"
+            style={{ ["--fill" as string]: `${sliderPos / 10}%` }}
+          />
+          <div className="num flex justify-between text-xs text-faint">
+            <span>300</span>
+            <span>5,000</span>
+            <span>100,000</span>
           </div>
-        </Card>
+        </div>
+        <AmountField
+          label="Allowances"
+          hint="Taxable cash allowances: transport, rent, fuel and so on."
+          value={inputs.allowances}
+          onChange={amount("allowances")}
+        />
+        <Field id="month" label="Pay month" hint="Decides which GRA table applies.">
+          <input
+            id="month"
+            type="month"
+            value={inputs.month}
+            min="2025-01"
+            onChange={(e) => e.target.value && set({ month: e.target.value })}
+            className={cx(inputClass, "w-full")}
+          />
+        </Field>
 
-        {/* Results */}
-        <div className="space-y-6" aria-live="polite">
-          {!slip ? (
-            <Card reveal={false}>
-              <p className="text-soft">
-                {error?.includes("table") || error?.includes("SSNIT")
-                  ? `Akatua has no published table for ${monthName(`${inputs.month}-01`)}. Pick another month.`
-                  : "Type a basic salary to see the payslip."}
-              </p>
-            </Card>
-          ) : (
-            <>
-              <div className="reveal is-in relative overflow-hidden rounded-2xl bg-navy p-6 text-white sm:p-8">
-                <div className="weave pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
-                <div className="relative">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm text-white/65">Take-home pay · {monthName(slip.pay.pay_date)}</p>
-                    {slip.table && <Pill tone="gold">{slip.table.name.replace("Resident individuals, ", "")}</Pill>}
-                  </div>
-                  <p className="mt-2 font-serif text-4xl font-semibold whitespace-nowrap text-gold sm:text-5xl xl:text-6xl">
-                    <Money value={slip.net} symbol />
-                  </p>
-                  <p className="mt-2 text-white/65">
-                    That is <strong className="text-white">{pct(slip.net).toFixed(1)}%</strong> of{" "}
-                    <Money value={slip.gross} symbol className="text-white" /> gross. Over a year:{" "}
-                    <Money value={slip.net * 12} symbol className="text-white" />.
-                  </p>
-
-                  <p className="mt-7 mb-2 text-xs font-semibold tracking-[0.14em] text-white/55 uppercase">
-                    Where every cedi goes
-                  </p>
-                  <div className="flex h-4 gap-0.5 overflow-hidden rounded-full bg-white/10" role="img" aria-label={parts.map((p) => `${p.label} ${pct(p.value).toFixed(1)}%`).join(", ")}>
-                    {parts.map((p) => (
-                      <div
-                        key={p.key}
-                        className={cx(p.color, "transition-[width] duration-700 ease-[var(--ease-out-soft)] first:rounded-l-full last:rounded-r-full")}
-                        style={{ width: `${pct(p.value)}%` }}
-                      />
-                    ))}
-                  </div>
-                  <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-                    {parts.map((p) => (
-                      <li key={p.key} className="text-sm">
-                        <span className="flex items-center gap-1.5 text-white/60">
-                          <span className={cx("h-2 w-2 rounded-full", p.color)} />
-                          {p.label}
-                        </span>
-                        <span className="mt-0.5 block font-medium text-white">
-                          <Money value={p.value} /> <span className="text-white/45">· {pct(p.value).toFixed(1)}%</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        <div className="border-t border-rule pt-3">
+          <button
+            type="button"
+            onClick={() => setMore((m) => !m)}
+            aria-expanded={more}
+            className="text-sm text-soft underline underline-offset-4 hover:text-ink"
+          >
+            {more ? "Hide" : "Add"} bonus, overtime, Tier 3 or non-resident
+          </button>
+          {more && (
+            <div className="mt-4 space-y-4">
+              <AmountField label="Bonus this month" value={inputs.bonus} onChange={amount("bonus")} />
+              <AmountField
+                label="Bonus already paid this year"
+                hint="The 5% bonus rate only covers 15% of a year's basic, in total."
+                value={inputs.bonusEarlier}
+                onChange={amount("bonusEarlier")}
+              />
+              <AmountField label="Overtime" value={inputs.overtime} onChange={amount("overtime")} />
+              <AmountField label="Tier 3 contribution" hint="Relieved up to 16.5% of basic." value={inputs.tier3} onChange={amount("tier3")} />
+              <div>
+                <Check label="Junior staff" hint="overtime taxed at 5% or 10%" checked={inputs.junior} onChange={(v) => set({ junior: v })} />
+                <Check label="Non-resident" hint="flat 25%" checked={inputs.nonResident} onChange={(v) => set({ nonResident: v })} />
               </div>
-
-              <Card>
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <h3 className="font-serif text-xl font-semibold text-ink">Payslip</h3>
-                  <span className="text-sm text-faint">
-                    {monthName(slip.pay.pay_date)}
-                    {!slip.pay.resident && " · non-resident"}
-                  </span>
-                </div>
-                <div>
-                  <Row label="Basic salary"><Money value={slip.pay.basic} /></Row>
-                  {slip.pay.allowances > 0 && <Row label="Allowances"><Money value={slip.pay.allowances} /></Row>}
-                  {slip.pay.bonus > 0 && <Row label="Bonus"><Money value={slip.pay.bonus} /></Row>}
-                  {slip.pay.overtime > 0 && <Row label="Overtime"><Money value={slip.pay.overtime} /></Row>}
-                  <Row label="Gross pay" strong><Money value={slip.gross} /></Row>
-                  <Row label="SSNIT, employee 5.5%" dot="bg-ssnit">
-                    <Money value={slip.ssnit_employee} sign="-" className="text-soft" />
-                  </Row>
-                  {slip.pay.tier3 > 0 && (
-                    <Row label="Tier 3 contribution" dot="bg-tier3">
-                      <Money value={slip.pay.tier3} sign="-" className="text-soft" />
-                    </Row>
-                  )}
-                  <Row
-                    label="PAYE"
-                    dot="bg-tax"
-                    note={
-                      slip.pay.resident
-                        ? `on GH₵ ${formatCedis(slip.chargeable)} chargeable income`
-                        : `25% of GH₵ ${formatCedis(slip.chargeable)}`
-                    }
-                  >
-                    <Money value={slip.paye} sign="-" className="text-soft" />
-                  </Row>
-                  {slip.bonus_tax > 0 && (
-                    <Row label="Tax on bonus" dot="bg-flat" note={slip.pay.resident ? "5% flat" : "20% flat, non-resident"}>
-                      <Money value={slip.bonus_tax} sign="-" className="text-soft" />
-                    </Row>
-                  )}
-                  {slip.overtime_tax > 0 && (
-                    <Row label="Tax on overtime" dot="bg-flat" note={slip.pay.resident ? "5% up to half of basic, 10% beyond" : "20% flat, non-resident"}>
-                      <Money value={slip.overtime_tax} sign="-" className="text-soft" />
-                    </Row>
-                  )}
-                  <Row label="Net pay" strong dot="bg-take"><Money value={slip.net} /></Row>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={share}
-                    className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-paper transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-                  >
-                    {shared ? <Check className="h-4 w-4" /> : matchMedia("(pointer: coarse)").matches ? <Share2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                    {matchMedia("(pointer: coarse)").matches ? "Share payslip" : "Copy payslip"}
-                  </button>
-                  <span className="text-sm text-faint" role="status">{shared}</span>
-                </div>
-              </Card>
-
-              {(slip.lines.length > 0 || slip.warnings.length > 0) && (
-                <div className="space-y-2">
-                  {slip.lines.map((l) => (
-                    <p key={l.label} className="rounded-xl border border-line bg-surface px-4 py-3 text-sm text-soft">
-                      <strong className="text-ink">{l.label}:</strong> GH₵ {formatCedis(l.amount)}, {l.note}.
-                    </p>
-                  ))}
-                  {slip.warnings.map((w) => (
-                    <p key={w} className="flex gap-2.5 rounded-xl border border-flat/30 bg-flat/8 px-4 py-3 text-sm text-ink">
-                      <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-flat" />
-                      <span>{w} {rates.insurable_caps.length > 0 && "Treat it as close, not certain."}</span>
-                    </p>
-                  ))}
-                </div>
-              )}
-            </>
+            </div>
           )}
         </div>
+      </form>
+
+      {/* The payslip */}
+      <div aria-live="polite" className="min-w-0">
+        {!slip ? (
+          <p className="border border-dashed border-rule-strong p-6 text-soft">
+            {error?.includes("table") || error?.includes("SSNIT")
+              ? `There is no published table in this calculator for ${monthName(`${inputs.month}-01`)}. Choose another month.`
+              : "Enter a basic salary to see the payslip."}
+          </p>
+        ) : (
+          <>
+            <div className="perforated print-hide" aria-hidden="true" />
+            <article className="bg-sheet px-5 pt-5 pb-6 shadow-[0_1px_2px_rgb(0_0_0/0.06)] sm:px-8" aria-label="Payslip">
+              <header className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
+                <h3 className="num text-sm font-semibold tracking-[0.2em] text-ink">PAYSLIP</h3>
+                <p className="num text-sm text-soft">
+                  {monthName(slip.pay.pay_date).toUpperCase()}
+                  {!slip.pay.resident && " · NON-RESIDENT"}
+                </p>
+              </header>
+
+              <div className="grid gap-x-10 sm:grid-cols-2">
+                <div className="pt-3">
+                  <p className="num mb-1 text-xs tracking-widest text-faint">EARNINGS</p>
+                  <Line label="Basic salary"><Money value={slip.pay.basic} /></Line>
+                  {slip.pay.allowances > 0 && <Line label="Allowances"><Money value={slip.pay.allowances} /></Line>}
+                  {slip.pay.bonus > 0 && <Line label="Bonus"><Money value={slip.pay.bonus} /></Line>}
+                  {slip.pay.overtime > 0 && <Line label="Overtime"><Money value={slip.pay.overtime} /></Line>}
+                  <div className="mt-1 border-t border-rule">
+                    <Line label="Gross pay" bold><Money value={slip.gross} /></Line>
+                  </div>
+                </div>
+                <div className="pt-3">
+                  <p className="num mb-1 text-xs tracking-widest text-faint">DEDUCTIONS</p>
+                  <Line label="SSNIT (5.5%)"><Money value={slip.ssnit_employee} /></Line>
+                  {slip.pay.tier3 > 0 && <Line label="Tier 3"><Money value={slip.pay.tier3} /></Line>}
+                  <Line
+                    label="PAYE"
+                    note={slip.pay.resident ? `on ${formatCedis(slip.chargeable)} chargeable` : `25% of ${formatCedis(slip.chargeable)}`}
+                  >
+                    <Money value={slip.paye} />
+                  </Line>
+                  {slip.bonus_tax > 0 && (
+                    <Line label="Tax on bonus" note={slip.pay.resident ? "5% flat" : "20% flat"}><Money value={slip.bonus_tax} /></Line>
+                  )}
+                  {slip.overtime_tax > 0 && (
+                    <Line label="Tax on overtime" note={slip.pay.resident ? "5%, then 10% past half of basic" : "20% flat"}>
+                      <Money value={slip.overtime_tax} />
+                    </Line>
+                  )}
+                  <div className="mt-1 border-t border-rule">
+                    <Line label="Total deductions" bold><Money value={deductions} /></Line>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2 border-y-2 border-ink py-3">
+                <span className="num text-sm font-semibold tracking-[0.2em] text-ink">NET PAY</span>
+                <span className="num text-3xl font-semibold text-ink sm:text-4xl">
+                  <span className="marked">
+                    <Money value={slip.net} symbol />
+                  </span>
+                </span>
+              </div>
+
+              <p className="num mt-3 text-xs leading-relaxed text-faint">
+                Employer SSNIT 13%: {formatCedis(slip.ssnit_employer)} · Tier 1 to SSNIT: {formatCedis(slip.tier1)} · Tier 2:{" "}
+                {formatCedis(slip.tier2)}
+                {slip.table && <> · {slip.table.name}</>}
+              </p>
+            </article>
+
+            <div className="print-hide mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+              <button type="button" onClick={copy} className="text-soft underline underline-offset-4 hover:text-ink">
+                Copy as text
+              </button>
+              <button type="button" onClick={() => window.print()} className="text-soft underline underline-offset-4 hover:text-ink">
+                Print
+              </button>
+              <span className="text-faint" role="status">{copied}</span>
+            </div>
+
+            {/* Where it goes */}
+            <div className="print-hide mt-8">
+              <p className="text-ink">
+                Of every <span className="num">GH₵ 100</span> of gross pay,{" "}
+                {parts.map((p, i) => (
+                  <span key={p.key}>
+                    <span className={cx("num font-medium", p.text)}>{per100(p.value).toFixed(2)}</span> {p.key === "keep" ? "is yours" : `goes to ${p.label}`}
+                    {i < parts.length - 2 ? ", " : i === parts.length - 2 ? " and " : "."}
+                  </span>
+                ))}
+              </p>
+              <div className="mt-3 flex h-2.5 w-full gap-px overflow-hidden" role="img" aria-label="Share of gross pay by where it goes">
+                {parts.map((p) => (
+                  <div key={p.key} className={cx(p.bar, "transition-[width] duration-300 ease-out")} style={{ width: `${per100(p.value)}%` }} />
+                ))}
+              </div>
+            </div>
+
+            {(slip.lines.length > 0 || slip.warnings.length > 0) && (
+              <ul className="print-hide mt-6 space-y-1.5 border-l-2 border-other pl-4 text-sm text-soft">
+                {slip.lines.map((l) => (
+                  <li key={l.label}>
+                    {l.label}: <span className="num">GH₵ {formatCedis(l.amount)}</span>, {l.note}.
+                  </li>
+                ))}
+                {slip.warnings.map((w) => (
+                  <li key={w}>{w} Treat that figure as close, not certain.</li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
       </div>
-    </section>
+    </div>
   );
 }

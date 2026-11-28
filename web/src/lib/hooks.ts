@@ -16,7 +16,7 @@ export function usePrefersReducedMotion(): boolean {
 /** Tween a number toward `target` whenever it changes: ease-out, ~0.5s.
  * Starts from wherever the previous tween had got to, so dragging the slider
  * fast never jumps. */
-export function useAnimatedNumber(target: number, duration = 520): number {
+export function useAnimatedNumber(target: number, duration = 260): number {
   const reduced = usePrefersReducedMotion();
   const [value, setValue] = useState(target);
   const current = useRef(target);
@@ -42,33 +42,6 @@ export function useAnimatedNumber(target: number, duration = 520): number {
     return () => cancelAnimationFrame(frame);
   }, [target, duration, reduced]);
   return value;
-}
-
-/** Adds `is-in` once the element scrolls into view, for the .reveal rise. */
-export function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!("IntersectionObserver" in window)) {
-      el.classList.add("is-in");
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            e.target.classList.add("is-in");
-            io.unobserve(e.target);
-          }
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return ref;
 }
 
 export type Theme = "light" | "dark";

@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
 import { Calculator } from "./components/Calculator";
-import { Employer } from "./components/Employer";
 import { Footer } from "./components/Footer";
-import { Hero } from "./components/Hero";
-import { Nav } from "./components/Nav";
+import { Header } from "./components/Header";
+import { Payroll } from "./components/Payroll";
 import { Reverse } from "./components/Reverse";
 import { September } from "./components/September";
-import { TaxLadder } from "./components/TaxLadder";
+import { Working } from "./components/Working";
 import { run, thisMonth, type Inputs } from "./lib/pay";
 
 const START: Inputs = {
@@ -27,26 +26,29 @@ export default function App() {
   const result = useMemo(() => run(inputs), [inputs]);
 
   return (
-    <>
-      <a href="#calculator" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:text-navy">
-        Skip to the calculator
-      </a>
-      <Nav />
-      <main>
-        <Hero />
+    <div id="top">
+      <Header />
+      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-2xl pt-10 pb-8 sm:pt-14">
+          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">PAYE and SSNIT calculator for Ghana</h1>
+          <p className="mt-3 text-soft">
+            Type a salary and get the payslip: PAYE on GRA's bands for the month, SSNIT at 5.5% of basic, and what is left.
+            Updated for the bands that took effect on 1 September 2026.
+          </p>
+        </div>
         <Calculator inputs={inputs} set={set} slip={result.slip} error={result.error} />
-        <TaxLadder slip={result.slip} />
+        <Working slip={result.slip} />
         <September inputs={inputs} />
         <Reverse
           inputs={inputs}
           onUse={(basic) => {
             set({ basic, allowances: 0, bonus: 0, overtime: 0, tier3: 0 });
-            document.getElementById("calculator")?.scrollIntoView();
+            document.getElementById("payslip")?.scrollIntoView();
           }}
         />
-        <Employer slip={result.slip} />
+        <Payroll slip={result.slip} />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }
