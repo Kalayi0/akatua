@@ -2,4 +2,88 @@
 
 **Akatua** is Twi for *wages*.
 
-Ghana payroll — PAYE and SSNIT — in integer pesewas.
+Most small businesses in Ghana work out payroll in a spreadsheet that
+somebody built years ago. The PAYE bands in it are whatever they were when it
+was built. Then GRA changes them. The 2026 amendment took effect on
+**1 September**, mid-year, so August and September payslips are calculated on
+different tables. The spreadsheet finds out at the next audit.
+
+Akatua is that calculation written down once, tested, and dated:
+
+- **PAYE** on the graduated monthly bands, choosing the table by pay date
+- **SSNIT**: 5.5% employee and 13% employer, on basic salary, capped at
+  maximum insurable earnings, split 13.5% Tier 1 and 5% Tier 2
+- **Tier 3** relief up to 16.5% of basic
+- **Bonus** taxed at 5% up to 15% of annual basic, with the excess at
+  graduated rates, tracked across the year
+- **Overtime** for qualifying junior staff at 5% up to half of basic and 10%
+  beyond
+- **Non-residents** taxed at the flat 25%, and 20% on bonus and overtime
+
+## Try it
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -e '.[dev]'
+
+.venv/bin/akatua slip 5000 --allowances 1000 --month 2026-10
+.venv/bin/akatua run examples/staff.csv --month 2026-10 > payroll.csv
+```
+
+`slip` prints one payslip and shows the PAYE working band by band, so it can
+be checked by hand against the GRA page:
+
+```
+  How the PAYE was worked out:
+    0.00 to 588.00                   0.0%  on 588.00
+    588.00 to 668.00                 5.0%  on 80.00
+    668.00 to 768.00                10.0%  on 100.00
+    768.00 to 3,668.00              17.5%  on 2,900.00
+    3,668.00 to 19,668.00           25.0%  on 2,057.00
+```
+
+`run` reads a staff CSV (only `name` and `basic` are required; see
+[`examples/staff.csv`](examples/staff.csv)). It writes one row per employee
+plus a total, and prints what is due to GRA, SSNIT and the Tier 2 trustee.
+
+## Where the numbers come from
+
+Every rate lives in [`src/akatua/rates.py`](src/akatua/rates.py) with its
+effective dates and its source. Every figure is also marked **verified**
+(copied from the authority that publishes it) or not. When an unverified
+figure is used, a warning goes on the payslip.
+
+| | from | verified |
+|---|---|---|
+| PAYE bands from 1 Sep 2026 | [GRA PAYE page](https://gra.gov.gh/domestic-tax/tax-types/paye/), Act 1178, read 28 Nov 2026 | yes |
+| PAYE bands 2024 to Aug 2026 | GRA 2024 table as republished | **no** |
+| Bonus, overtime, non-resident, Tier 3 rules | GRA PAYE page | yes |
+| SSNIT 5.5% / 13%, Tier 1 13.5% / Tier 2 5% | National Pensions Act, 2008 (Act 766) | yes |
+| SSNIT maximum insurable earnings 2025, 2026 | payroll guides citing SSNIT | **no** |
+
+A month that no table covers is an error, not a guess.
+
+## Rules about the code
+
+- **Money is integer pesewas.** Not one float touches an amount. Tax is
+  summed exactly across the bands and rounded once, half up.
+- **The payslip always balances.** Net is gross minus SSNIT, minus Tier 3,
+  minus tax, for every input. A property test checks that over thousands of
+  generated payslips, along with "more income never means less tax".
+- **Show the working.** Each payslip keeps its band-by-band charges and a
+  note for every rule that changed the result.
+
+```bash
+.venv/bin/pytest
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+```
+
+## Not here yet
+
+- the GRA PAYE monthly return format, ready to upload
+- annual reconciliation across twelve payslips
+- relief for marriage, children, disability and old age, which need an
+  employee's claim on file
+
+This is a calculator, not tax advice. When a figure matters, check it
+against the GRA page linked above.
