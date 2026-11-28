@@ -101,3 +101,36 @@ def resident_table_for(day: dt.date) -> TaxTable:
         if table.applies_on(day):
             return table
     raise NoTableError(f"no PAYE table in akatua covers {day.isoformat()}")
+
+
+# SSNIT, under the National Pensions Act, 2008 (Act 766): 18.5% of basic
+# salary, 5.5% from the employee and 13% from the employer. Of the 18.5%,
+# 13.5% goes to SSNIT (Tier 1, which passes 2.5% on to the NHIA) and 5% to
+# the employer's Tier 2 trustee.
+SSNIT_EMPLOYEE_RATE = percent("5.5")
+SSNIT_EMPLOYER_RATE = percent("13")
+SSNIT_TIER1_RATE = percent("13.5")
+
+
+@dataclass(frozen=True)
+class InsurableCap:
+    year: int
+    monthly: int  # pesewas
+    source: str
+    verified: bool
+
+
+# Maximum insurable earnings: basic salary above this attracts no SSNIT.
+# SSNIT announces it each year. These figures are from payroll guides, not
+# from SSNIT itself, and are marked so until checked.
+INSURABLE_CAPS: tuple[InsurableCap, ...] = (
+    InsurableCap(2025, parse_cedis("61,000"), "payroll guides citing SSNIT, 2025", False),
+    InsurableCap(2026, parse_cedis("69,000"), "payroll guides citing SSNIT, 2026", False),
+)
+
+
+def insurable_cap_for(day: dt.date) -> InsurableCap:
+    for cap in INSURABLE_CAPS:
+        if cap.year == day.year:
+            return cap
+    raise NoTableError(f"no SSNIT maximum insurable earnings in akatua for {day.year}")
