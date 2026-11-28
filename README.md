@@ -53,20 +53,21 @@ plus a total, and prints what is due to GRA, SSNIT and the Tier 2 trustee.
 ## The web page
 
 [`web/`](web) is a React + TypeScript site built with Vite and Tailwind. It has
-no component library and no chart library: the slider, the counting figures,
-the tax ladder and the September chart are hand-built, so a phone on a slow
-connection only downloads about 90 KB of compressed script.
+no component library and no chart library. It opens on the calculator, and
+the answer is set as a payslip: earnings and deductions columns, dotted
+leaders, typewriter figures, and the net pay marked as if with a highlighter.
+Below it are four plain sections:
 
-- **Calculator.** Drag the salary or type it, and every figure counts to its new
-  value, including where each cedi goes: take-home, PAYE, SSNIT and Tier 3.
-- **Tax ladder.** Each PAYE band is drawn as a step that fills as income climbs,
-  with the marginal rate set against the average.
-- **September 2026.** The same pay under the old table and the new one, and the
-  change across all salaries.
-- **Reverse.** Type the take-home pay you want and it finds the basic salary
-  that reaches it, exactly.
-- **Employers.** Payroll cost and what is owed to GRA, SSNIT and the Tier 2
-  trustee, scaled by headcount.
+1. **Working.** The PAYE bands as a table, filled up to your chargeable income,
+   with your marginal rate set against your average rate.
+2. **What changed on 1 September.** The same payslip under the old table and
+   the new one, and the change across all salaries.
+3. **Work backwards.** Type the take-home pay you want and it finds the basic
+   salary that reaches it, exactly.
+4. **For employers.** Payroll cost and what is owed to GRA, SSNIT and the
+   Tier 2 trustee, scaled by headcount.
+
+Print gives just the payslip.
 
 [`web/src/lib/akatua.js`](web/src/lib/akatua.js) follows the Python step for
 step, but it keeps no rates of its own. It reads `web/src/data/rates.json`,
