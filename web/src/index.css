@@ -1,195 +1,236 @@
 @import "tailwindcss";
-@import "@fontsource-variable/public-sans";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource-variable/bricolage-grotesque/wght.css";
+@import "@fontsource-variable/archivo/wght.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Paper and ink. The page is a tool about payslips, so it borrows from the
-   thing itself: an off-white sheet, black type, figures set in a typewriter
-   face, and colour only where it carries meaning. Green is money the worker
-   keeps (the green of the cedi notes), brick is tax, blue is pension. */
+/* See DESIGN.md. Marigold is the one colour Akatua owns; forest green is the
+   ink; every other colour carries a meaning and keeps it everywhere. Both
+   faces were checked to contain the cedi sign. */
 @theme {
-  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: "Bricolage Grotesque Variable", "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.125rem;
-  --text-sm: 0.9375rem;
-  --text-sm--line-height: 1.375rem;
-  --text-base: 1.0625rem;
-  --text-base--line-height: 1.625rem;
-
-  --color-page: var(--page);
-  --color-sheet: var(--sheet);
-  --color-field: var(--field);
+  --color-cream: var(--cream);
+  --color-card: var(--card);
+  --color-well: var(--well);
   --color-ink: var(--ink);
-  --color-soft: var(--soft);
-  --color-faint: var(--faint);
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-marigold: var(--marigold);
+  --color-marigold-deep: var(--marigold-deep);
+  --color-forest: var(--forest);
+  --color-on-forest: var(--on-forest);
   --color-keep: var(--keep);
-  --color-tax: var(--tax);
-  --color-pension: var(--pension);
-  --color-other: var(--other);
-  --color-marker: var(--marker);
+  --color-paye: var(--paye);
+  --color-ssnit: var(--ssnit);
+  --color-tier3: var(--tier3);
+  --color-flat: var(--flat);
+
+  /* Springs, baked into CSS linear() so no animation library is needed. */
+  --ease-spring: linear(0, 0.0618, 0.2297, 0.4558, 0.6754, 0.8486, 0.9604, 1.0149, 1.0295, 1.0211, 1.0074, 0.9984, 0.9958, 0.9968, 0.9988, 1);
+  --ease-bounce: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --animate-rise: rise 0.7s var(--ease-out-quint) both;
+  --animate-pop: pop 0.45s var(--ease-bounce) both;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-toast: toast 2.6s var(--ease-out-quint) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes toast {
+    0% { opacity: 0; transform: translate(-50%, 24px) scale(0.96); }
+    12%, 82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, 8px) scale(0.98); }
+  }
 }
 
 :root {
-  --page: #f3f1ec;
-  --sheet: #fffefb;
-  --field: #ffffff;
-  --ink: #1b1b19;
-  --soft: #55534e;
-  --faint: #86837c;
-  --rule: #dedad1;
-  --rule-strong: #b9b4a8;
-  --keep: #1d6a44;
-  --tax: #b0412c;
-  --pension: #2c5d84;
-  --other: #9a6a12;
-  --marker: #f6e27a;
+  --cream: #fbf5ea;
+  --card: #ffffff;
+  --well: #f4ecdd;
+  --ink: #0f2a20;
+  --ink-2: #3d5249;
+  --ink-3: #6f7f77;
+  --line: #e7dcc8;
+  --marigold: #ffb81c;
+  --marigold-deep: #e89a00;
+  --forest: #0f2a20;
+  --on-forest: #fbf5ea;
+  --keep: #12805a;
+  --paye: #e0482f;
+  --ssnit: #2f6fde;
+  --tier3: #7c5cd6;
+  --flat: #d98a00;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --page: #171716;
-  --sheet: #1f1f1d;
-  --field: #262624;
-  --ink: #ecebe6;
-  --soft: #b3b0a8;
-  --faint: #85827b;
-  --rule: #34332f;
-  --rule-strong: #4c4a44;
-  --keep: #5bbd8a;
-  --tax: #e37c66;
-  --pension: #7fb0d8;
-  --other: #d9a548;
-  --marker: #6b5c17;
+  --cream: #0c1a14;
+  --card: #13261d;
+  --well: #0f2018;
+  --ink: #f3ede1;
+  --ink-2: #c3cbc4;
+  --ink-3: #8c9a92;
+  --line: #22392e;
+  --marigold: #f5ad16;
+  --marigold-deep: #d18e00;
+  --forest: #07120d;
+  --on-forest: #f3ede1;
+  --keep: #3fcf91;
+  --paye: #ff7a61;
+  --ssnit: #6fa0ff;
+  --tier3: #a78bfa;
+  --flat: #f3b13a;
   color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--cream);
   color: var(--ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+input,
+label {
+  touch-action: manipulation;
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 10px;
 }
 
 ::selection {
-  background: var(--marker);
-  color: var(--ink);
+  background: var(--marigold);
+  color: #0f2a20;
 }
 
-.num {
-  font-family: var(--font-mono);
+.tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* The line of dots between a label and its figure on a printed payslip. */
-.leader {
-  flex: 1;
-  min-width: 1rem;
-  margin: 0 0.5rem;
-  border-bottom: 1px dotted var(--rule-strong);
-  transform: translateY(-0.3rem);
+/* Every press gives a little: quick in, springy out. Hover only where a
+   mouse exists, so phones never get stuck hover states. */
+.press {
+  transition: transform 0.35s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.press:active {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
+}
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-2px);
+  }
 }
 
-/* Highlighter, as someone would mark the figure that matters. */
-.marked {
-  background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%);
-  padding: 0 0.15em;
+/* First-visit choreography: lines of the headline rise in turn. */
+.stagger > * {
+  animation: var(--animate-rise);
+}
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+
+/* Sections fade up as they scroll in, tied to scroll position where the
+   browser supports it; everywhere else they are simply there. */
+@supports (animation-timeline: view()) {
+  .on-scroll {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
 }
 
-/* The torn top edge of the payslip sheet. */
-.perforated {
-  background-image: radial-gradient(circle at 6px 0, var(--page) 4px, transparent 4.5px);
-  background-size: 12px 8px;
-  background-repeat: repeat-x;
-  height: 8px;
-}
-
+/* The salary slider */
 .slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 24px;
+  height: 32px;
   background: transparent;
   cursor: pointer;
 }
 .slider::-webkit-slider-runnable-track {
-  height: 4px;
-  background: linear-gradient(90deg, var(--ink) var(--fill, 0%), var(--rule) var(--fill, 0%));
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ink) var(--fill, 0%), var(--well) var(--fill, 0%));
 }
 .slider::-moz-range-track {
-  height: 4px;
-  background: var(--rule);
+  height: 10px;
+  border-radius: 999px;
+  background: var(--well);
 }
 .slider::-moz-range-progress {
-  height: 4px;
+  height: 10px;
+  border-radius: 999px;
   background: var(--ink);
 }
 .slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -7px;
+  width: 30px;
+  height: 30px;
+  margin-top: -10px;
   border-radius: 50%;
-  background: var(--sheet);
-  border: 2px solid var(--ink);
+  background: var(--marigold);
+  border: 4px solid var(--card);
+  box-shadow: 0 0 0 2px var(--ink), 0 6px 16px -4px rgb(15 42 32 / 0.45);
+  transition: transform 0.4s var(--ease-bounce);
 }
 .slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--sheet);
-  border: 2px solid var(--ink);
+  background: var(--marigold);
+  border: 4px solid var(--card);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.slider:active::-webkit-slider-thumb {
+  transform: scale(1.2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-  }
+/* Panels swap with a quick crossfade and slide, using the View Transitions
+   API where the browser has it. */
+/* Only the panel moves; the rest of the page must not crossfade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
 }
-
-/* Print: just the payslip, on white. */
-@media print {
-  :root,
-  [data-theme="dark"] {
-    --page: #fff;
-    --sheet: #fff;
-    --ink: #000;
-    --soft: #333;
-    --faint: #555;
-    --marker: #f6e27a;
-  }
-  body > #root > div > header,
-  main > :not(#payslip),
-  #payslip > form,
-  .print-hide,
-  footer {
-    display: none !important;
-  }
-  #payslip {
-    display: block !important;
-  }
-  article[aria-label="Payslip"] {
-    box-shadow: none !important;
-    border: 1px solid #000;
-  }
-  .marked {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
+::view-transition-old(tool-panel) {
+  animation: 160ms var(--ease-out-quint) both vt-out;
+}
+::view-transition-new(tool-panel) {
+  animation: 260ms var(--ease-out-quint) both vt-in;
+}
+@keyframes vt-out {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(12px); }
 }
 
 .no-scrollbar {
@@ -197,4 +238,33 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Reduced motion: keep the fades that carry feedback, drop the travel. */
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *,
+  .on-scroll {
+    animation: none !important;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .print-hide {
+    display: none !important;
+  }
 }

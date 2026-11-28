@@ -1,38 +1,34 @@
+import { Code2, Moon, Sun } from "lucide-react";
 import { useTheme } from "../lib/hooks";
-
-const LINKS = [
-  ["#payslip", "Payslip"],
-  ["#working", "Working"],
-  ["#september", "September change"],
-  ["#reverse", "Reverse"],
-  ["#payroll", "Payroll"],
-] as const;
 
 export function Header() {
   const [theme, toggle] = useTheme();
   return (
-    <header className="border-b border-rule bg-page">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-8 gap-y-2 px-4 py-4 sm:px-6">
-        <a href="#top" className="text-xl font-bold tracking-tight text-ink">
-          akatua<span className="text-keep">.</span>
+    <header className="relative z-20">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-6">
+        <a href="#top" className="press flex items-center gap-2" aria-label="Akatua, home">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-forest font-display text-lg font-bold text-marigold">₵</span>
+          <span className="font-display text-2xl font-bold tracking-tight text-forest">akatua</span>
         </a>
-        <nav aria-label="Sections" className="no-scrollbar order-3 w-full overflow-x-auto sm:order-none sm:w-auto">
-          <ul className="flex gap-5 text-sm whitespace-nowrap text-soft">
-            {LINKS.map(([href, label]) => (
-              <li key={href}>
-                <a href={href} className="underline-offset-4 hover:text-ink hover:underline">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <span className="ml-1 hidden rounded-full border border-forest/25 px-2.5 py-0.5 text-xs font-medium text-forest/80 sm:inline">
+          PAYE · SSNIT · Ghana
+        </span>
+        <a
+          href="https://github.com/Kalayi0/akatua"
+          className="press ml-auto grid h-10 w-10 place-items-center rounded-full text-forest hover:bg-forest/10"
+          aria-label="Source code on GitHub"
+        >
+          <Code2 className="h-5 w-5" />
+        </a>
         <button
           type="button"
           onClick={toggle}
-          className="ml-auto text-sm text-soft underline-offset-4 hover:text-ink hover:underline"
+          className="press grid h-10 w-10 place-items-center rounded-full text-forest hover:bg-forest/10"
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         >
-          {theme === "dark" ? "Light mode" : "Dark mode"}
+          <span key={theme} className="animate-pop">
+            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </span>
         </button>
       </div>
     </header>
