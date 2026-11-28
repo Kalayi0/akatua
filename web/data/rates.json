@@ -1,0 +1,106 @@
+{
+  "resident_tables": [
+    {
+      "name": "Resident individuals, 2024 to August 2026",
+      "effective_from": "2024-01-01",
+      "effective_to": "2026-08-31",
+      "bands": [
+        {
+          "width": 49000,
+          "per_mille": 0
+        },
+        {
+          "width": 11000,
+          "per_mille": 50
+        },
+        {
+          "width": 13000,
+          "per_mille": 100
+        },
+        {
+          "width": 316667,
+          "per_mille": 175
+        },
+        {
+          "width": 1600000,
+          "per_mille": 250
+        },
+        {
+          "width": 3052000,
+          "per_mille": 300
+        },
+        {
+          "width": null,
+          "per_mille": 350
+        }
+      ],
+      "source": "GRA monthly PAYE table for 2024; widely republished, not re-checked against GRA",
+      "verified": false
+    },
+    {
+      "name": "Resident individuals, from September 2026",
+      "effective_from": "2026-09-01",
+      "effective_to": null,
+      "bands": [
+        {
+          "width": 58800,
+          "per_mille": 0
+        },
+        {
+          "width": 8000,
+          "per_mille": 50
+        },
+        {
+          "width": 10000,
+          "per_mille": 100
+        },
+        {
+          "width": 290000,
+          "per_mille": 175
+        },
+        {
+          "width": 1600000,
+          "per_mille": 250
+        },
+        {
+          "width": 3033200,
+          "per_mille": 300
+        },
+        {
+          "width": null,
+          "per_mille": 350
+        }
+      ],
+      "source": "https://gra.gov.gh/domestic-tax/tax-types/paye/ (Income Tax (Amendment) Act, 2026, Act 1178), read 2026-11-28",
+      "verified": true
+    }
+  ],
+  "insurable_caps": [
+    {
+      "year": 2025,
+      "monthly": 6100000,
+      "source": "payroll guides citing SSNIT, 2025",
+      "verified": false
+    },
+    {
+      "year": 2026,
+      "monthly": 6900000,
+      "source": "payroll guides citing SSNIT, 2026",
+      "verified": false
+    }
+  ],
+  "per_mille": {
+    "non_resident_rate": 250,
+    "non_resident_bonus_overtime_rate": 200,
+    "bonus_rate": 50,
+    "bonus_cap_of_annual_basic": 150,
+    "overtime_rate_within_half": 50,
+    "overtime_rate_beyond_half": 100,
+    "overtime_half_of_basic": 500,
+    "tier3_deductible_of_basic": 165,
+    "ssnit_employee_rate": 55,
+    "ssnit_employer_rate": 130,
+    "ssnit_tier1_rate": 135
+  },
+  "overtime_annual_income_limit": 1800000
+}
