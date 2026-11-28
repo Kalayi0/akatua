@@ -3,7 +3,7 @@ name: Publish the web calculator
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "tests/web.test.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -27,15 +27,23 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
       # Never publish a calculator that disagrees with the Python.
       - run: node --test tests/web.test.mjs
+
+      - name: Build the site
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: web
+          path: web/dist
 
       - id: deployment
         uses: actions/deploy-pages@v4

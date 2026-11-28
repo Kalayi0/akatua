@@ -1,12 +1,12 @@
 """Write the rates, and a set of worked payslips, as JSON for the web page.
 
 The web calculator runs in the browser, so it cannot import this package. It
-reads the rates from ``rates.json`` instead of keeping its own copy, and its
+reads the rates from ``web/src/data/rates.json`` instead of keeping its own copy, and its
 tests check it against ``cases.json``: payslips computed here, by the Python
 that the rest of the test suite already holds to the GRA tables. CI runs this
 module and fails if either file is out of date, so the two cannot drift.
 
-    python -m akatua.export          # writes web/data/rates.json, tests/data/cases.json
+    python -m akatua.export          # writes web/src/data/rates.json, tests/data/cases.json
 """
 
 from __future__ import annotations
@@ -138,7 +138,7 @@ def cases_document(count: int = 400, seed: int = 20261128) -> list[dict]:
 
 
 def write(root: Path) -> None:
-    rates_path = root / "web" / "data" / "rates.json"
+    rates_path = root / "web" / "src" / "data" / "rates.json"
     cases_path = root / "tests" / "data" / "cases.json"
     for path in (rates_path, cases_path):
         path.parent.mkdir(parents=True, exist_ok=True)

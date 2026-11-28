@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_the_web_page_has_the_current_rates():
-    on_disk = json.loads((ROOT / "web" / "data" / "rates.json").read_text())
+    on_disk = json.loads((ROOT / "web" / "src" / "data" / "rates.json").read_text())
     assert on_disk == rates_document(), "run: python -m akatua.export"
 
 

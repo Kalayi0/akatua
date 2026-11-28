@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { AmountError, NoTableError, compute, formatCedis, parseCedis } from "../web/akatua.js";
+import { AmountError, NoTableError, compute, formatCedis, parseCedis } from "../web/src/lib/akatua.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-const rates = read("../web/data/rates.json");
+const rates = read("../web/src/data/rates.json");
 const cases = read("./data/cases.json");
 
 const FIELDS = Object.keys(cases[0].slip);

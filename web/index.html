@@ -6,134 +6,33 @@
     <title>Akatua — Ghana PAYE and SSNIT calculator</title>
     <meta
       name="description"
-      content="Work out PAYE, SSNIT and take-home pay in Ghana from the GRA table in force, with the working shown band by band."
+      content="Know what you take home. PAYE, SSNIT and net pay for Ghana, worked out from the GRA table in force, with every step shown."
     />
-    <meta name="theme-color" content="#0b6e4f" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6e4f'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23f6c445'%3E₵%3C/text%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="style.css" />
-    <script type="module" src="app.js"></script>
+    <meta property="og:title" content="Akatua — know what you take home" />
+    <meta
+      property="og:description"
+      content="Ghana PAYE and SSNIT, worked out from the GRA table in force. Drag a salary and watch every cedi land."
+    />
+    <meta name="theme-color" content="#0f1c2e" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1c2e'/%3E%3Ctext x='16' y='22.5' font-family='Georgia,serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23f0be47'%3E₵%3C/text%3E%3C/svg%3E"
+    />
+    <script>
+      // Set the theme before first paint, so a dark-mode reader never sees a
+      // white flash. A saved choice wins; otherwise follow the system.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("akatua-theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
   </head>
   <body>
-    <header class="masthead">
-      <div class="wrap">
-        <p class="brand">Akatua <span lang="tw">· wages</span></p>
-        <h1>What does your worker take home?</h1>
-        <p class="lede">
-          PAYE, SSNIT and net pay for Ghana, worked out from the GRA table in force for the
-          month you pick, with every step shown.
-        </p>
-      </div>
-    </header>
-
-    <main class="wrap layout">
-      <form id="pay-form" class="card form" novalidate autocomplete="off">
-        <h2 class="card-title">Pay for the month</h2>
-
-        <div class="field">
-          <label for="month">Month</label>
-          <input id="month" name="month" type="month" required />
-          <p class="hint" id="month-hint"></p>
-        </div>
-
-        <div class="field">
-          <label for="basic">Basic salary <span class="unit">GH₵</span></label>
-          <input id="basic" name="basic" inputmode="decimal" placeholder="e.g. 5,000" aria-describedby="basic-error" />
-          <p class="error" id="basic-error" role="alert"></p>
-        </div>
-
-        <div class="field">
-          <label for="allowances">Taxable allowances <span class="unit">GH₵</span></label>
-          <input id="allowances" name="allowances" inputmode="decimal" placeholder="0" aria-describedby="allowances-hint allowances-error" />
-          <p class="hint" id="allowances-hint">Transport, rent, fuel and the like, paid in cash.</p>
-          <p class="error" id="allowances-error" role="alert"></p>
-        </div>
-
-        <details class="more" id="more">
-          <summary>Bonus, overtime, Tier 3, non-resident</summary>
-
-          <div class="field">
-            <label for="bonus">Bonus this month <span class="unit">GH₵</span></label>
-            <input id="bonus" name="bonus" inputmode="decimal" placeholder="0" aria-describedby="bonus-error" />
-            <p class="error" id="bonus-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="bonus_paid_earlier_this_year">Bonus already paid this year <span class="unit">GH₵</span></label>
-            <input id="bonus_paid_earlier_this_year" name="bonus_paid_earlier_this_year" inputmode="decimal" placeholder="0" aria-describedby="bpe-hint bonus_paid_earlier_this_year-error" />
-            <p class="hint" id="bpe-hint">Only 15% of a year's basic gets the 5% bonus rate, across the whole year.</p>
-            <p class="error" id="bonus_paid_earlier_this_year-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="overtime">Overtime <span class="unit">GH₵</span></label>
-            <input id="overtime" name="overtime" inputmode="decimal" placeholder="0" aria-describedby="overtime-error" />
-            <p class="error" id="overtime-error" role="alert"></p>
-          </div>
-
-          <div class="field">
-            <label for="tier3">Tier 3 (voluntary pension) <span class="unit">GH₵</span></label>
-            <input id="tier3" name="tier3" inputmode="decimal" placeholder="0" aria-describedby="tier3-error" />
-            <p class="error" id="tier3-error" role="alert"></p>
-          </div>
-
-          <label class="check">
-            <input type="checkbox" id="junior_staff" name="junior_staff" />
-            <span>Junior staff <small>(overtime may be taxed at 5–10%)</small></span>
-          </label>
-          <label class="check">
-            <input type="checkbox" id="non_resident" name="non_resident" />
-            <span>Non-resident <small>(flat 25%)</small></span>
-          </label>
-        </details>
-      </form>
-
-      <section class="result" aria-labelledby="result-title">
-        <h2 id="result-title" class="visually-hidden">Payslip</h2>
-
-        <div class="card summary" id="summary" aria-live="polite">
-          <p class="placeholder" id="placeholder">Type a basic salary to see the payslip.</p>
-        </div>
-
-        <div class="card" id="slip-card" hidden>
-          <h3 class="card-title">Payslip <span class="muted" id="slip-month"></span></h3>
-          <table class="slip" id="slip"></table>
-          <div class="actions">
-            <button type="button" id="copy" class="button">Copy payslip</button>
-            <span class="copied" id="copied" role="status"></span>
-          </div>
-        </div>
-
-        <div class="card" id="bands-card" hidden>
-          <h3 class="card-title">How the PAYE was worked out</h3>
-          <p class="hint" id="bands-intro"></p>
-          <table class="bands" id="bands">
-            <thead>
-              <tr><th scope="col">Income band (GH₵)</th><th scope="col">Rate</th><th scope="col" class="num">Taxed</th><th scope="col" class="num">Tax</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="card" id="employer-card" hidden>
-          <h3 class="card-title">For the employer</h3>
-          <table class="slip" id="employer"></table>
-        </div>
-
-        <div id="notes"></div>
-      </section>
-    </main>
-
-    <footer class="wrap footer">
-      <p>
-        Rates from the
-        <a href="https://gra.gov.gh/domestic-tax/tax-types/paye/">GRA PAYE page</a> and the
-        National Pensions Act, 2008 (Act 766). Figures not yet checked against GRA or SSNIT
-        directly are flagged on the payslip.
-      </p>
-      <p>
-        A calculator, not tax advice. Nothing you type leaves this page.
-        <a href="https://github.com/Kalayi0/akatua">Source on GitHub</a>.
-      </p>
-    </footer>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

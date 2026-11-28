@@ -1,7 +1,7 @@
 // The payslip calculation, for the browser.
 //
 // This mirrors src/akatua/payslip.py step for step. It holds no rates of its
-// own: they come from data/rates.json, which `python -m akatua.export` writes
+// own: they come from src/data/rates.json, which `python -m akatua.export` writes
 // from the Python tables. tests/web.test.mjs checks this file against 400
 // payslips the Python worked out, so the two cannot quietly disagree.
 //
