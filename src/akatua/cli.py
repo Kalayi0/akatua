@@ -62,9 +62,10 @@ def render(slip: Payslip) -> str:
         out.append(row("Tax on overtime", -slip.overtime_tax))
     out += [row("Net pay", slip.net), ""]
     out.append(row("SSNIT, employer 13%", slip.ssnit_employer))
-    out.append(row("  of which to SSNIT (Tier 1)", slip.tier1))
-    out.append(row("  of which to Tier 2 trustee", slip.tier2))
     out.append(row("Cost to employer", slip.employer_cost))
+    out += ["", row("Pension paid over, 18.5%", slip.tier1 + slip.tier2)]
+    out.append(row("  to SSNIT, Tier 1 (13.5%)", slip.tier1))
+    out.append(row("  to Tier 2 trustee (5%)", slip.tier2))
     if slip.bands:
         out += ["", "  How the PAYE was worked out:"]
         for b in slip.bands:

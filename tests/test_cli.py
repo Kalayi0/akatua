@@ -16,6 +16,7 @@ def test_slip_prints_the_working(capsys):
     assert "Payslip for October 2026" in out
     assert "4,689.25" in out  # net
     assert "How the PAYE was worked out" in out
+    assert "925.00" in out  # 18.5% of basic, split between the tiers
 
 
 def test_slip_refuses_a_bad_amount(capsys):
