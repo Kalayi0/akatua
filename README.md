@@ -8,6 +8,10 @@ was built. Then GRA changes them. The 2026 amendment took effect on
 **1 September**, mid-year, so August and September payslips are calculated on
 different tables. The spreadsheet finds out at the next audit.
 
+**Try it: [kalayi0.github.io/akatua](https://kalayi0.github.io/akatua/)**. Type a
+salary and the payslip appears, with the working shown. It runs in your browser
+and nothing you type leaves the page.
+
 Akatua is that calculation written down once, tested, and dated:
 
 - **PAYE** on the graduated monthly bands, choosing the table by pay date
@@ -45,6 +49,27 @@ be checked by hand against the GRA page:
 `run` reads a staff CSV (only `name` and `basic` are required; see
 [`examples/staff.csv`](examples/staff.csv)). It writes one row per employee
 plus a total, and prints what is due to GRA, SSNIT and the Tier 2 trustee.
+
+## The web page
+
+[`web/`](web) is a plain HTML page with no framework and no build step, small
+enough to load on a slow phone connection. [`web/akatua.js`](web/akatua.js)
+follows the Python step for step, but it keeps no rates of its own. It reads
+`web/data/rates.json`, which `python -m akatua.export` writes from the Python
+tables.
+
+The Python is the reference, and the browser code is checked against it.
+`python -m akatua.export` also writes 400 worked payslips to
+`tests/data/cases.json`, covering every band edge, both sides of the September
+2026 change, the SSNIT cap, and the bonus and overtime limits.
+`node --test tests/web.test.mjs` checks that the browser agrees on every field
+of every one. CI fails if the exported files are stale or the two disagree, and
+the Pages workflow runs the same check before it publishes.
+
+```bash
+python -m http.server 8765 --directory web    # then open http://localhost:8765
+node --test tests/web.test.mjs
+```
 
 ## Where the numbers come from
 
