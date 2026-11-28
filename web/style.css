@@ -1,0 +1,441 @@
+/* Akatua. A payslip should look like a payslip: quiet, ruled, figures lined
+   up on the right. One accent, the green of the flag and of cedi notes, and
+   gold only where the answer is. */
+
+:root {
+  --bg: #f6f4ee;
+  --surface: #ffffff;
+  --ink: #1c2321;
+  --muted: #5b6662;
+  --rule: #e3e0d6;
+  --accent: #0b6e4f;
+  --accent-ink: #ffffff;
+  --mast: #0b6e4f;
+  --mast-ink: #ffffff;
+  --gold: #f6c445;
+  --gold-soft: #fdf3d4;
+  --warn-bg: #fff4e0;
+  --warn-ink: #7a4b00;
+  --error: #b3261e;
+  --focus: #1f6feb;
+  --radius: 12px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101513;
+    --surface: #18201d;
+    --ink: #e8ece9;
+    --muted: #9aa7a1;
+    --rule: #2a3531;
+    --accent: #3fb489;
+    --accent-ink: #0b1310;
+    --mast: #0a4a36;
+    --mast-ink: #f1f5f3;
+    --gold: #f6c445;
+    --gold-soft: #2b2612;
+    --warn-bg: #2d2412;
+    --warn-ink: #f3cf8a;
+    --error: #ff8a80;
+    --focus: #79b8ff;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Masthead */
+
+.masthead {
+  background: var(--mast);
+  color: var(--mast-ink);
+  padding: 28px 0 32px;
+  border-bottom: 4px solid var(--gold);
+}
+
+.brand {
+  margin: 0 0 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+
+.brand span {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  line-height: 1.15;
+}
+
+.lede {
+  margin: 10px 0 0;
+  max-width: 60ch;
+  opacity: 0.92;
+}
+
+/* Layout */
+
+.layout {
+  display: grid;
+  gap: 16px;
+  padding-top: 20px;
+  padding-bottom: 24px;
+}
+
+@media (min-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    align-items: start;
+  }
+  .form {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.result {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Form */
+
+.field {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.unit {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.9em;
+}
+
+input[type="month"],
+input[inputmode="decimal"] {
+  width: 100%;
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.hint {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.error {
+  margin: 4px 0 0;
+  color: var(--error);
+  font-size: 0.875rem;
+}
+
+.error:empty,
+.hint:empty {
+  display: none;
+}
+
+.more {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+.more summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 12px;
+  min-height: 24px;
+}
+
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+.check small {
+  color: var(--muted);
+}
+
+/* Summary */
+
+.summary {
+  background: var(--gold-soft);
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--rule));
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--muted);
+}
+
+.net-label {
+  margin: 0;
+  font-weight: 600;
+}
+
+.net {
+  margin: 2px 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 9vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.chips strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.slip th,
+.slip td,
+.bands th,
+.bands td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.slip th {
+  font-weight: 400;
+}
+
+.slip td,
+.num {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 12px;
+}
+
+.slip .sub th {
+  padding-left: 14px;
+  color: var(--muted);
+}
+
+.slip .total th,
+.slip .total td {
+  font-weight: 700;
+  border-bottom: 2px solid var(--ink);
+}
+
+.slip .note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.slip .deduct td {
+  color: var(--muted);
+}
+
+.bands thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bands td {
+  font-size: 0.95rem;
+}
+
+.bands td:first-child {
+  white-space: normal;
+}
+
+.bands .rate {
+  white-space: nowrap;
+}
+
+.bands td.num {
+  padding-left: 10px;
+}
+
+@media (max-width: 420px) {
+  .bands td,
+  .bands th {
+    font-size: 0.85rem;
+  }
+}
+
+/* Notes and warnings */
+
+.note-card {
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.note-card.info {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.note-card.warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border: 1px solid color-mix(in srgb, var(--warn-ink) 25%, transparent);
+}
+
+.note-card p {
+  margin: 0;
+}
+
+/* Actions */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.button:hover {
+  filter: brightness(1.08);
+}
+
+.copied {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Footer */
+
+.footer {
+  padding-bottom: 32px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.footer p {
+  margin: 0 0 6px;
+  max-width: 70ch;
+}
