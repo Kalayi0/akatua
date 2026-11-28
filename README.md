@@ -52,11 +52,25 @@ plus a total, and prints what is due to GRA, SSNIT and the Tier 2 trustee.
 
 ## The web page
 
-[`web/`](web) is a plain HTML page with no framework and no build step, small
-enough to load on a slow phone connection. [`web/akatua.js`](web/akatua.js)
-follows the Python step for step, but it keeps no rates of its own. It reads
-`web/data/rates.json`, which `python -m akatua.export` writes from the Python
-tables.
+[`web/`](web) is a React + TypeScript site built with Vite and Tailwind. It has
+no component library and no chart library: the slider, the counting figures,
+the tax ladder and the September chart are hand-built, so a phone on a slow
+connection only downloads about 90 KB of compressed script.
+
+- **Calculator.** Drag the salary or type it, and every figure counts to its new
+  value, including where each cedi goes: take-home, PAYE, SSNIT and Tier 3.
+- **Tax ladder.** Each PAYE band is drawn as a step that fills as income climbs,
+  with the marginal rate set against the average.
+- **September 2026.** The same pay under the old table and the new one, and the
+  change across all salaries.
+- **Reverse.** Type the take-home pay you want and it finds the basic salary
+  that reaches it, exactly.
+- **Employers.** Payroll cost and what is owed to GRA, SSNIT and the Tier 2
+  trustee, scaled by headcount.
+
+[`web/src/lib/akatua.js`](web/src/lib/akatua.js) follows the Python step for
+step, but it keeps no rates of its own. It reads `web/src/data/rates.json`,
+which `python -m akatua.export` writes from the Python tables.
 
 The Python is the reference, and the browser code is checked against it.
 `python -m akatua.export` also writes 400 worked payslips to
@@ -67,8 +81,8 @@ of every one. CI fails if the exported files are stale or the two disagree, and
 the Pages workflow runs the same check before it publishes.
 
 ```bash
-python -m http.server 8765 --directory web    # then open http://localhost:8765
-node --test tests/web.test.mjs
+cd web && npm install && npm run dev     # http://localhost:5173/akatua/
+node --test tests/web.test.mjs           # from the repository root
 ```
 
 ## Where the numbers come from
