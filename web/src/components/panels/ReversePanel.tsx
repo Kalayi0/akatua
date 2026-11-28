@@ -26,7 +26,7 @@ export function ReversePanel({ inputs, onUse }: { inputs: Inputs; onUse: (basic:
           <button
             type="button"
             onClick={() => onUse(basic)}
-            className="press lift mt-4 inline-flex items-center gap-2 rounded-full bg-marigold px-5 py-3 text-sm font-bold text-forest"
+            className="press lift mt-4 inline-flex items-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-bold text-night"
           >
             <ArrowUp className="h-4 w-4" /> Put it in the calculator
           </button>

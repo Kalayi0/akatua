@@ -15,12 +15,12 @@ export function Ticker() {
   items.push("SSNIT 5.5% of basic", "Employer adds 13%", "Bonus up to 15% of basic at 5%");
   const run = [...items, ...items];
   return (
-    <div className="group overflow-hidden border-y-2 border-forest bg-forest py-3 text-on-forest" aria-label="PAYE bands from September 2026">
+    <div className="group overflow-hidden bg-gold py-3 text-night" aria-label="PAYE bands from September 2026">
       <div className="marquee-track flex w-max animate-marquee group-hover:[animation-play-state:paused]">
         {run.map((t, i) => (
           <span key={i} aria-hidden={i >= items.length} className="flex items-center font-display text-base font-semibold whitespace-nowrap sm:text-lg">
             <span className="px-5">{t}</span>
-            <span className="text-marigold">✦</span>
+            <span className="text-night/60">✦</span>
           </span>
         ))}
       </div>

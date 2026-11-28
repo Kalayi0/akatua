@@ -4,9 +4,10 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* See DESIGN.md. Marigold is the one colour Akatua owns; forest green is the
-   ink; every other colour carries a meaning and keeps it everywhere. Both
-   faces were checked to contain the cedi sign. */
+/* See DESIGN.md. Kente night: a near-black field, kente gold as the one
+   accent, and the green, gold and red of the cloth (and the flag) as thin
+   stripes. Every other colour carries a meaning and keeps it everywhere.
+   Both faces were checked to contain the cedi sign. */
 @theme {
   --font-display: "Bricolage Grotesque Variable", "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -18,10 +19,12 @@
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
-  --color-marigold: var(--marigold);
-  --color-marigold-deep: var(--marigold-deep);
-  --color-forest: var(--forest);
-  --color-on-forest: var(--on-forest);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-kente-green: var(--kente-green);
+  --color-kente-red: var(--kente-red);
+  --color-night: var(--night);
+  --color-on-night: var(--on-night);
   --color-keep: var(--keep);
   --color-paye: var(--paye);
   --color-ssnit: var(--ssnit);
@@ -58,42 +61,46 @@
 }
 
 :root {
-  --cream: #fbf5ea;
+  --cream: #faf8f3;
   --card: #ffffff;
-  --well: #f4ecdd;
-  --ink: #0f2a20;
-  --ink-2: #3d5249;
-  --ink-3: #6f7f77;
-  --line: #e7dcc8;
-  --marigold: #ffb81c;
-  --marigold-deep: #e89a00;
-  --forest: #0f2a20;
-  --on-forest: #fbf5ea;
-  --keep: #12805a;
-  --paye: #e0482f;
-  --ssnit: #2f6fde;
+  --well: #f1eee6;
+  --ink: #141414;
+  --ink-2: #4a4843;
+  --ink-3: #75726b;
+  --line: #e6e2d8;
+  --gold: #f2b705;
+  --gold-deep: #c99600;
+  --night: #141414;
+  --on-night: #ffffff;
+  --kente-green: #1f9d55;
+  --kente-red: #d7263d;
+  --keep: #178a4a;
+  --paye: #d7263d;
+  --ssnit: #f2b705;
   --tier3: #7c5cd6;
-  --flat: #d98a00;
+  --flat: #2f6fde;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --cream: #0c1a14;
-  --card: #13261d;
-  --well: #0f2018;
-  --ink: #f3ede1;
-  --ink-2: #c3cbc4;
-  --ink-3: #8c9a92;
-  --line: #22392e;
-  --marigold: #f5ad16;
-  --marigold-deep: #d18e00;
-  --forest: #07120d;
-  --on-forest: #f3ede1;
-  --keep: #3fcf91;
-  --paye: #ff7a61;
-  --ssnit: #6fa0ff;
+  --cream: #101010;
+  --card: #1a1a19;
+  --well: #242422;
+  --ink: #f5f3ee;
+  --ink-2: #c9c6bf;
+  --ink-3: #94918a;
+  --line: #2e2d2a;
+  --gold: #f2b705;
+  --gold-deep: #c99600;
+  --night: #060606;
+  --on-night: #ffffff;
+  --kente-green: #2fb768;
+  --kente-red: #ef3b52;
+  --keep: #3dd07f;
+  --paye: #ff5c6e;
+  --ssnit: #f2b705;
   --tier3: #a78bfa;
-  --flat: #f3b13a;
+  --flat: #6fa0ff;
   color-scheme: dark;
 }
 
@@ -124,8 +131,19 @@ label {
 }
 
 ::selection {
-  background: var(--marigold);
-  color: #0f2a20;
+  background: var(--gold);
+  color: #141414;
+}
+
+/* On the black field the ink-coloured focus ring would vanish. */
+.on-night :focus-visible {
+  outline-color: var(--gold);
+}
+
+/* The kente stripe: green, gold, red, in equal parts. */
+.kente {
+  height: 6px;
+  background: linear-gradient(90deg, var(--kente-green) 0 33.33%, var(--gold) 33.33% 66.66%, var(--kente-red) 66.66%);
 }
 
 .tnum {
@@ -196,16 +214,16 @@ label {
   height: 30px;
   margin-top: -10px;
   border-radius: 50%;
-  background: var(--marigold);
+  background: var(--gold);
   border: 4px solid var(--card);
-  box-shadow: 0 0 0 2px var(--ink), 0 6px 16px -4px rgb(15 42 32 / 0.45);
+  box-shadow: 0 0 0 2px var(--ink), 0 6px 16px -4px rgb(0 0 0 / 0.4);
   transition: transform 0.4s var(--ease-bounce);
 }
 .slider::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--marigold);
+  background: var(--gold);
   border: 4px solid var(--card);
   box-shadow: 0 0 0 2px var(--ink);
 }

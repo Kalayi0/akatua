@@ -61,7 +61,7 @@ export function SeptemberPanel({ inputs }: { inputs: Inputs }) {
           <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--line)" strokeWidth="2" />
           <path d={line} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
           <g style={{ transform: `translate(${x(here)}px, ${y(delta)}px)`, transition: "transform 0.6s var(--ease-spring)" }}>
-            <circle r="9" fill="var(--marigold)" stroke="var(--card)" strokeWidth="3" />
+            <circle r="9" fill="var(--gold)" stroke="var(--card)" strokeWidth="3" />
           </g>
           <text x="10" y="20" fontSize="13" fontWeight="600" fill="var(--keep)">better off</text>
           <text x="10" y={H - 10} fontSize="13" fontWeight="600" fill="var(--paye)">worse off</text>
@@ -72,7 +72,7 @@ export function SeptemberPanel({ inputs }: { inputs: Inputs }) {
           ))}
         </svg>
         <p className="mt-3 text-xs text-ink-3">
-          The marigold dot is you. The pre-September table comes from republished GRA figures not yet checked against GRA itself, so read this as a close estimate.
+          The gold dot is you. The pre-September table comes from republished GRA figures not yet checked against GRA itself, so read this as a close estimate.
         </p>
       </figure>
     </div>

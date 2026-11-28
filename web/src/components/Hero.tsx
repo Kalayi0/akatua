@@ -81,22 +81,22 @@ export function Hero({
   const pos = cedisToSlider(inputs.basic / 100);
 
   return (
-    <section id="top" className="relative overflow-hidden bg-marigold pb-16 sm:pb-24">
+    <section id="top" className="relative overflow-hidden bg-night pb-16 sm:pb-24">
       {/* A big soft ring behind the card: flat shapes, no glow. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -bottom-56 h-[640px] w-[640px] rounded-full border-[90px] border-marigold-deep/35" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -bottom-56 h-[640px] w-[640px] rounded-full border-[90px] border-on-night/[0.04]" />
       <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-6 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-center lg:gap-14">
-        <div className="stagger min-w-0 text-forest">
+        <div className="stagger min-w-0 text-on-night">
           <p className="text-sm font-semibold">For pay from 1 September 2026 onwards</p>
           <h1 className="mt-3 font-display text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] sm:text-7xl">
             Your salary,
             <br />
-            minus everything.
+            minus <span className="text-gold">everything.</span>
           </h1>
-          <p className="mt-5 max-w-md text-lg text-forest/80">
+          <p className="mt-5 max-w-md text-lg text-on-night/75">
             PAYE on GRA's new bands and SSNIT at 5.5% of basic, worked out to the pesewa. Type your pay and see what
             actually lands in your account.
           </p>
-          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-forest/75">
+          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-on-night/65">
             <span>✓ Free</span>
             <span>✓ Nothing leaves your phone</span>
             <span>✓ Tested against 400 payslips</span>
@@ -104,7 +104,7 @@ export function Hero({
         </div>
 
         <div className="stagger min-w-0">
-          <div className="rounded-[28px] bg-card p-5 shadow-[0_30px_60px_-30px_rgb(15_42_32/0.55)] sm:p-7">
+          <div className="rounded-[28px] bg-card p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] sm:p-7">
             <AmountInput id="basic" label="Monthly basic salary" value={inputs.basic} onChange={(v) => set({ basic: v })} size="xl" />
             <input
               type="range"

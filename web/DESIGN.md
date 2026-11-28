@@ -47,13 +47,18 @@ its reason.
    figures. Instrument Sans, Manrope, Onest, Sora and Instrument Serif lack ₵
    and would have broken every amount. Headlines are set big and tight, around
    72px on desktop. The take-home figure is the biggest thing on the page.
-3. **Colour: marigold, owned.** The single brand colour is a warm marigold
-   (#FFB81C), used in large flat fields, never as a glow or gradient.
-   - Ink is a deep forest green (#0F2A20) instead of black.
-   - The background is a warm cream.
+3. **Colour: Kente night.** The opening screen is a near-black field
+   (#141414) with white type, and "everything." is set in kente gold
+   (#F2B705). Gold is the one accent: the slider thumb, the rate ticker and
+   the "you are here" dot. An earlier marigold version read as washed out.
+   - A thin stripe of green, gold and red, the colours of the cloth and the
+     flag, runs along the top of the page and the footer, and nowhere else.
+   - Below the hero, the page is a warm off-white with black ink.
    - Meaning colours stay the same everywhere: green is take-home, red is
-     PAYE, blue is SSNIT, violet is Tier 3, amber is the flat tax on bonus and
-     overtime.
+     PAYE, gold is SSNIT, violet is Tier 3, and blue is the flat tax on bonus
+     and overtime.
+   - Text colours pass WCAG AA on their backgrounds. The dark theme uses
+     lighter tints of the same colours.
 4. **Shapes: big radii and flat fills.** Panels are chunky and rounded, with
    solid fills and no glassmorphism. One soft shadow, only under the
    calculator.

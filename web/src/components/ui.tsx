@@ -193,7 +193,7 @@ export function Segmented<T extends string>({
     >
       <span
         aria-hidden="true"
-        className="absolute top-1 bottom-1 left-0 rounded-full bg-ink shadow-[0_6px_16px_-8px_rgb(15_42_32/0.6)]"
+        className="absolute top-1 bottom-1 left-0 rounded-full bg-ink shadow-[0_6px_16px_-8px_rgb(0_0_0/0.45)]"
         style={{
           width: pill.w,
           transform: `translateX(${pill.x}px)`,

@@ -40,12 +40,12 @@ export function PayrollPanel({ slip }: { slip: Slip }) {
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className={t.big ? "rounded-3xl bg-forest p-5 text-on-forest" : "rounded-3xl bg-well p-5"}>
-            <p className={t.big ? "text-sm text-on-forest/70" : "text-sm text-ink-2"}>{t.label}</p>
-            <p className={t.big ? "mt-1 font-display text-2xl font-extrabold text-marigold" : "mt-1 font-display text-2xl font-extrabold text-ink"}>
+          <div key={t.label} className={t.big ? "rounded-3xl bg-night p-5 text-on-night" : "rounded-3xl bg-well p-5"}>
+            <p className={t.big ? "text-sm text-on-night/70" : "text-sm text-ink-2"}>{t.label}</p>
+            <p className={t.big ? "mt-1 font-display text-2xl font-extrabold text-gold" : "mt-1 font-display text-2xl font-extrabold text-ink"}>
               <Cedis value={t.value} />
             </p>
-            <p className={t.big ? "mt-1 text-xs text-on-forest/60" : "mt-1 text-xs text-ink-3"}>{t.note}</p>
+            <p className={t.big ? "mt-1 text-xs text-on-night/60" : "mt-1 text-xs text-ink-3"}>{t.note}</p>
           </div>
         ))}
       </div>
