@@ -3,6 +3,7 @@ import { Calculator } from "./components/Calculator";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
 import { Nav } from "./components/Nav";
+import { September } from "./components/September";
 import { TaxLadder } from "./components/TaxLadder";
 import { run, thisMonth, type Inputs } from "./lib/pay";
 
@@ -33,6 +34,7 @@ export default function App() {
         <Hero />
         <Calculator inputs={inputs} set={set} slip={result.slip} error={result.error} />
         <TaxLadder slip={result.slip} />
+        <September inputs={inputs} />
       </main>
       <Footer />
     </>
