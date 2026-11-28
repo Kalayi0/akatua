@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { Calculator } from "./components/Calculator";
+import { Employer } from "./components/Employer";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
 import { Nav } from "./components/Nav";
+import { Reverse } from "./components/Reverse";
 import { September } from "./components/September";
 import { TaxLadder } from "./components/TaxLadder";
 import { run, thisMonth, type Inputs } from "./lib/pay";
@@ -35,6 +37,14 @@ export default function App() {
         <Calculator inputs={inputs} set={set} slip={result.slip} error={result.error} />
         <TaxLadder slip={result.slip} />
         <September inputs={inputs} />
+        <Reverse
+          inputs={inputs}
+          onUse={(basic) => {
+            set({ basic, allowances: 0, bonus: 0, overtime: 0, tier3: 0 });
+            document.getElementById("calculator")?.scrollIntoView();
+          }}
+        />
+        <Employer slip={result.slip} />
       </main>
       <Footer />
     </>
