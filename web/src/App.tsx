@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
+import { PrintSlip } from "./components/PrintSlip";
 import { Ticker } from "./components/Ticker";
 import { Tools } from "./components/Tools";
 import { run, thisMonth, type Inputs } from "./lib/pay";
@@ -42,6 +43,7 @@ export default function App() {
         />
       </main>
       <Footer />
+      <PrintSlip slip={result.slip} />
     </>
   );
 }
