@@ -52,22 +52,26 @@ plus a total, and prints what is due to GRA, SSNIT and the Tier 2 trustee.
 
 ## The web page
 
-[`web/`](web) is a React + TypeScript site built with Vite and Tailwind. It has
-no component library and no chart library. It opens on the calculator, and
-the answer is set as a payslip: earnings and deductions columns, dotted
-leaders, typewriter figures, and the net pay marked as if with a highlighter.
-Below it are four plain sections:
+[`web/`](web) is a React + TypeScript site built with Vite and Tailwind. The
+design decisions, and the research behind them, are in
+[`web/DESIGN.md`](web/DESIGN.md). The first screen is the calculator, on a
+marigold field. Type, drag or tap a salary and the take-home figure rolls
+digit by digit. Under it a ticker runs through the PAYE bands, and one set of
+tabs holds the rest:
 
-1. **Working.** The PAYE bands as a table, filled up to your chargeable income,
-   with your marginal rate set against your average rate.
-2. **What changed on 1 September.** The same payslip under the old table and
-   the new one, and the change across all salaries.
-3. **Work backwards.** Type the take-home pay you want and it finds the basic
-   salary that reaches it, exactly.
-4. **For employers.** Payroll cost and what is owed to GRA, SSNIT and the
-   Tier 2 trustee, scaled by headcount.
+- **Payslip.** Every line, ready to copy into WhatsApp or print.
+- **Tax bands.** A staircase that fills band by band, with the marginal rate
+  set against the average rate.
+- **Sept change.** The same pay under the old table and the new one, with you
+  marked on the curve.
+- **Reverse.** Type the take-home pay you want and it finds the basic salary
+  that reaches it, exactly.
+- **Payroll.** Cost and what is owed to GRA, SSNIT and the Tier 2 trustee,
+  scaled by headcount.
 
-Print gives just the payslip.
+The only animation dependency is NumberFlow, about 6 kB. The springs are CSS
+`linear()` curves, the panels swap with view transitions, and reduced motion
+is respected throughout.
 
 [`web/src/lib/akatua.js`](web/src/lib/akatua.js) follows the Python step for
 step, but it keeps no rates of its own. It reads `web/src/data/rates.json`,
