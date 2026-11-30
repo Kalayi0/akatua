@@ -39,20 +39,22 @@ its reason.
 
 ## Decisions
 
-1. **Calculator first.** The opening screen is a headline beside a large
-   calculator. You type or drag, or tap a common salary, and see the
-   take-home figure.
+1. **The headline is the answer.** The opening screen says "GH₵5,000.00 on
+   paper, GH₵3,939.25 in your account" with the reader's own numbers, and
+   the salary box sits right under it, so on a phone the answer and the input
+   share the first screen. There is no slogan, eyebrow line or row of
+   checkmarks.
 2. **Type: Bricolage Grotesque for display, Archivo for text.** Both were
    checked glyph by glyph to contain the cedi sign (₵, U+20B5) and tabular
    figures. Instrument Sans, Manrope, Onest, Sora and Instrument Serif lack ₵
    and would have broken every amount. Headlines are set big and tight, around
    72px on desktop. The take-home figure is the biggest thing on the page.
 3. **Colour: Kente night.** The opening screen is a near-black field
-   (#141414) with white type, and "everything." is set in kente gold
-   (#F2B705). Gold is the one accent: the slider thumb, the rate ticker and
-   the "you are here" dot. An earlier marigold version read as washed out.
+   (#141414) with white type, and the take-home figure is set in kente gold
+   (#F2B705). Gold is the one accent: the take-home figure, the slider thumb
+   and the "you are here" dot. An earlier marigold version read as washed out.
    - A thin stripe of green, gold and red, the colours of the cloth and the
-     flag, runs along the top of the page and the footer, and nowhere else.
+     flag, runs along the top of the page, and nowhere else.
    - Below the hero, the page is a warm off-white with black ink.
    - Meaning colours stay the same everywhere: green is take-home, red is
      PAYE, gold is SSNIT, violet is Tier 3, and blue is the flat tax on bonus
@@ -76,7 +78,7 @@ its reason.
 | What | Trigger | Movement | How |
 |---|---|---|---|
 | Take-home figure | salary changes | each digit rolls to its new value, up or down with the trend | NumberFlow |
-| First visit | load, once | headline lines rise in sequence, then the figure rolls up from zero | CSS, 60ms stagger, under 800ms |
+| First visit | load, once | the take-home figure rolls up from zero | NumberFlow |
 | Quick-salary chips | tap | the chip presses in, and the figure rolls | `:active` scale 0.97, 120ms |
 | Breakdown bar | salary changes | segments slide and resize | `transform: scaleX` + translate, spring easing via CSS `linear()` |
 | Tax staircase | salary changes | each step fills from the bottom, staggered | `scaleY`, 40ms stagger, ease-out |
@@ -84,11 +86,8 @@ its reason.
 | Old/new toggle | tap | the pill slides, and the difference rolls | the same pill, NumberFlow |
 | Reverse answer | typing | the answer rolls | NumberFlow |
 | Copy payslip | tap (rare, so allowed a flourish) | the icon morphs to a tick, and a toast rises | CSS |
-| Rate ticker | always, slowly | the PAYE bands scroll past like a market ticker | CSS marquee; paused on hover, stopped under reduced motion |
 | Sections | scroll into view | fade up 16px | `animation-timeline: view()` inside `@supports`, otherwise shown at once |
-| Headline | scrolling away from the top | the letters of "everything." let go one by one and fall, spinning | one `--p` variable written per frame, `calc()` per letter |
 | Follow your cedi | scrolling through a pinned section | your own pay as a stack of notes: SSNIT turns gold and leaves, the tax-free slice turns green, red bites grow into each band, then fly off to GRA, and the take-home rolls down | `position: sticky`, `--p` per frame, transforms only; scrolling back plays it in reverse |
-| Rate ticker | scroll speed | races ahead as you scroll down, runs backwards as you scroll up, then coasts back | Web Animations `playbackRate` |
 
 ## Avoid
 
@@ -98,3 +97,35 @@ its reason.
 - Scroll-linked motion under reduced motion. Akatua instead shows the story as a plain list beside a still picture.
 - Motion as the only way to show information. Under reduced motion, keep the
   fades and drop the travel.
+
+## Outside review, 30 November 2026
+
+Three reviewers looked at screenshots without being told who made the site:
+a fintech product designer, an accountant in Accra who lives on their phone,
+and a critic who audits AI-generated sites. All three were AI models, so this
+is a first filter, not user research. They scored it 6, 7 and 7 out of 10 on
+"looks AI-made". They agreed the copy and the September verdict read as
+authored. They also agreed the shell read as a template: the eyebrow,
+accent-word headline and checkmark-row hero, the ✦ marquee, every heading a
+short line with a full stop, falling letters that covered the paragraph,
+pills everywhere, and the answer two screens down on a phone.
+
+What changed as a result:
+
+- The headline became the reader's own numbers, with the input right under it.
+- The ticker, the background ring, the checkmark row, the falling letters, the
+  `</>` icon and the footer stripe went. Headings dropped the full stops.
+- The tools tabs became plain text with an underline. Pill buttons became
+  squarer, and the cards' radius came down.
+- The September verdict moved into the calculator card, where it is labelled
+  an estimate.
+- "Tested against 400 payslips" went. Those were 400 generated cases checking
+  the browser against the Python, not real payslips.
+- The cedi story gained labels for thin bands, a clean ending with the tax
+  gone, and a skip button. One cedi format is used throughout: GH₵3,939.25.
+- People asked for a WhatsApp share button and for their salary to be
+  remembered. The share link carries the salary (`?basic=`), and the salary
+  is stored only in the browser.
+
+The palette stayed Kente night, by choice, although one reviewer wanted a
+light hero.

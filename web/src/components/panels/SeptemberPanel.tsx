@@ -43,10 +43,10 @@ export function SeptemberPanel({ inputs }: { inputs: Inputs }) {
         />
         <p className="mt-6 text-sm text-ink-2">Take-home on this payslip</p>
         <p className="font-display text-5xl font-extrabold tracking-tight text-ink">{shown ? <Cedis value={shown.net} /> : "—"}</p>
-        <p className="mt-1 text-sm text-ink-3">PAYE {shown ? `GH₵ ${formatCedis(shown.total_tax)}` : "—"}</p>
+        <p className="mt-1 text-sm text-ink-3">PAYE {shown ? `GH₵${formatCedis(shown.total_tax)}` : "—"}</p>
         <p
           className={cx(
-            "mt-6 inline-flex rounded-full px-4 py-2 font-display text-lg font-bold",
+            "mt-6 inline-flex rounded-lg px-4 py-2 font-display text-lg font-bold",
             delta > 0 ? "bg-keep/15 text-keep" : delta < 0 ? "bg-paye/15 text-paye" : "bg-well text-ink-2",
           )}
         >
@@ -55,7 +55,7 @@ export function SeptemberPanel({ inputs }: { inputs: Inputs }) {
       </div>
       <figure>
         <figcaption className="mb-3 text-sm font-semibold text-ink">Who gained, who lost · change in monthly take-home by basic salary</figcaption>
-        <svg viewBox={`0 0 ${W} ${H + 24}`} className="w-full" role="img" aria-label="Salaries up to about GH₵ 4,000 gain up to GH₵ 11 a month; higher salaries lose a little.">
+        <svg viewBox={`0 0 ${W} ${H + 24}`} className="w-full" role="img" aria-label="Salaries up to about GH₵4,000 gain up to GH₵11 a month; higher salaries lose a little.">
           <rect x="0" y="0" width={W} height={H / 2} fill="var(--keep)" opacity="0.07" rx="10" />
           <rect x="0" y={H / 2} width={W} height={H / 2} fill="var(--paye)" opacity="0.07" rx="10" />
           <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--line)" strokeWidth="2" />

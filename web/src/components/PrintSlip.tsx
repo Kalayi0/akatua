@@ -103,7 +103,7 @@ export function PrintSlip({ slip }: { slip: Slip | null }) {
 
       <div className="ps-net">
         <span>Net pay</span>
-        <strong>GH₵ {money(slip.net)}</strong>
+        <strong>GH₵{money(slip.net)}</strong>
       </div>
 
       {p.resident && bands.length > 0 && (
@@ -158,7 +158,7 @@ export function PrintSlip({ slip }: { slip: Slip | null }) {
         <ul className="ps-notes">
           {slip.lines.map((l) => (
             <li key={l.label}>
-              {l.label}: GH₵ {money(l.amount)}, {l.note}.
+              {l.label}: GH₵{money(l.amount)}, {l.note}.
             </li>
           ))}
           {slip.warnings.map((w) => (

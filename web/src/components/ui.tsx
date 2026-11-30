@@ -150,7 +150,9 @@ export function Segmented<T extends string>({
   label,
   className,
   size = "md",
+  variant = "pill",
 }: {
+  variant?: "pill" | "underline";
   options: readonly { value: T; label: ReactNode }[];
   value: T;
   onChange: (v: T) => void;
@@ -182,7 +184,11 @@ export function Segmented<T extends string>({
       ref={track}
       role="tablist"
       aria-label={label}
-      className={cx("no-scrollbar relative flex overflow-x-auto rounded-full bg-well p-1", className)}
+      className={cx(
+        "no-scrollbar relative flex overflow-x-auto",
+        variant === "pill" ? "rounded-full bg-well p-1" : "gap-4 border-b border-line sm:gap-8",
+        className,
+      )}
       onKeyDown={(e) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         const i = options.findIndex((o) => o.value === value);
@@ -193,7 +199,10 @@ export function Segmented<T extends string>({
     >
       <span
         aria-hidden="true"
-        className="absolute top-1 bottom-1 left-0 rounded-full bg-ink shadow-[0_6px_16px_-8px_rgb(0_0_0/0.45)]"
+        className={cx(
+          "absolute left-0",
+          variant === "pill" ? "top-1 bottom-1 rounded-full bg-ink shadow-[0_6px_16px_-8px_rgb(0_0_0/0.45)]" : "bottom-0 h-[3px] rounded-full bg-ink",
+        )}
         style={{
           width: pill.w,
           transform: `translateX(${pill.x}px)`,
@@ -210,9 +219,14 @@ export function Segmented<T extends string>({
           tabIndex={o.value === value ? 0 : -1}
           onClick={() => onChange(o.value)}
           className={cx(
-            "press relative z-10 shrink-0 rounded-full font-semibold whitespace-nowrap transition-colors duration-300",
-            size === "sm" ? "px-3.5 py-1.5 text-sm" : "px-4 py-2.5 text-sm sm:px-5",
-            o.value === value ? "text-cream" : "text-ink-2 hover:text-ink",
+            "press relative z-10 shrink-0 font-semibold whitespace-nowrap transition-colors duration-300",
+            variant === "underline"
+              ? cx("pb-3 pt-1 text-sm sm:text-base", o.value === value ? "text-ink" : "text-ink-3 hover:text-ink")
+              : cx(
+                  "rounded-full",
+                  size === "sm" ? "px-3.5 py-1.5 text-sm" : "px-4 py-2.5 text-sm sm:px-5",
+                  o.value === value ? "text-cream" : "text-ink-2 hover:text-ink",
+                ),
           )}
         >
           {o.label}

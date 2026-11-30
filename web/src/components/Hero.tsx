@@ -1,31 +1,11 @@
-import { ChevronDown } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { ChevronDown, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { Slip } from "../lib/akatua.js";
-import { usePrefersReducedMotion, useScrollProgress } from "../lib/hooks";
-import { cedisToSlider, formatCedis, monthName, sliderToCedis, type Inputs } from "../lib/pay";
+import { usePrefersReducedMotion } from "../lib/hooks";
+import { cedisToSlider, formatCedis, monthName, run, sliderToCedis, type Inputs } from "../lib/pay";
 import { AmountInput, Cedis, Percent, cx } from "./ui";
 
 const QUICK = [1500, 3000, 5000, 10000, 25000];
-
-// How far each letter of "everything." spins as it falls, in degrees.
-const SPIN = [-28, 18, -12, 34, -40, 22, -16, 30, -24, 12, 48];
-
-/** The word the page is about, coming apart one letter at a time as you
- * scroll away. Screen readers get the plain word. */
-function FallingWord({ word }: { word: string }) {
-  return (
-    <span className="text-gold">
-      <span className="sr-only">{word}</span>
-      <span aria-hidden="true" className="inline-block whitespace-nowrap">
-        {[...word].map((ch, i) => (
-          <span key={i} className="fall" style={{ "--i": i, "--r": SPIN[i % SPIN.length] } as CSSProperties}>
-            {ch}
-          </span>
-        ))}
-      </span>
-    </span>
-  );
-}
 
 /** The where-it-goes bar. Segments move with transform only: each is the
  * full width, scaled down and slid along, so nothing reflows as you drag. */
@@ -79,6 +59,40 @@ function Breakdown({ slip }: { slip: Slip }) {
   );
 }
 
+const OLD_TABLE_DATE = "2026-08-31";
+
+/** How this payslip compares with the bands GRA used until 31 August 2026.
+ * Only shown for pay months the new bands apply to. */
+function SeptemberLine({ inputs, slip }: { inputs: Inputs; slip: Slip }) {
+  if (inputs.month < "2026-09" || !slip.pay.resident) return null;
+  const before = run(inputs, OLD_TABLE_DATE).slip;
+  if (!before) return null;
+  const d = slip.net - before.net;
+  return (
+    <p className="mt-4 rounded-xl bg-well px-3.5 py-2.5 text-sm text-ink-2">
+      {d === 0 ? (
+        <>The same as under the bands before 1 September.</>
+      ) : (
+        <>
+          <strong className={cx("font-semibold", d > 0 ? "text-keep" : "text-paye")}>
+            GH₵{formatCedis(Math.abs(d))} {d > 0 ? "more" : "less"}
+          </strong>{" "}
+          a month than under the bands before 1 September.
+        </>
+      )}{" "}
+      <span className="text-ink-3">Estimate: the old table is not yet checked against GRA.</span>
+    </p>
+  );
+}
+
+function shareLink(slip: Slip): string {
+  const page = `${location.origin}${location.pathname}?basic=${slip.pay.basic / 100}`;
+  const text =
+    `On a basic salary of GH₵${formatCedis(slip.pay.basic)} I take home GH₵${formatCedis(slip.net)} a month ` +
+    `after PAYE and SSNIT (${monthName(slip.pay.pay_date)}). Work out yours: ${page}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 export function Hero({
   inputs,
   set,
@@ -91,8 +105,7 @@ export function Hero({
   error: string | null;
 }) {
   const reduced = usePrefersReducedMotion();
-  const sectionRef = useScrollProgress<HTMLElement>("leave", !reduced);
-  // On first visit the figure rolls up from zero, once.
+  // On first visit the take-home figure rolls up from zero, once.
   const [intro, setIntro] = useState(!reduced);
   useEffect(() => {
     const t = setTimeout(() => setIntro(false), 450);
@@ -102,30 +115,40 @@ export function Hero({
   const pos = cedisToSlider(inputs.basic / 100);
 
   return (
-    <section ref={sectionRef} id="top" className="relative overflow-hidden bg-night pb-16 sm:pb-24">
-      {/* A big soft ring behind the card: flat shapes, no glow. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -bottom-56 h-[640px] w-[640px] rounded-full border-[90px] border-on-night/[0.04]" />
-      <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-6 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-center lg:gap-14">
-        <div className="stagger min-w-0 text-on-night">
-          <p className="text-sm font-semibold">For pay from 1 September 2026 onwards</p>
-          <h1 className="mt-3 font-display text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] sm:text-7xl">
-            Your salary,
-            <br />
-            minus <FallingWord word="everything." />
+    <section id="top" className="bg-night pb-12 sm:pb-20">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-3 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:items-center lg:gap-14">
+        <div className="min-w-0 text-on-night">
+          {/* The headline is the answer, and it changes as you type. */}
+          <h1 className="font-display font-extrabold tracking-[-0.03em] [--number-flow-mask-height:0.06em]" aria-live="polite">
+            {slip ? (
+              <>
+                <span className="block text-[2.6rem] leading-none text-on-night/55 sm:text-7xl">
+                  <Cedis value={slip.gross} />
+                </span>
+                <span className="mt-1 block text-lg font-bold tracking-normal text-on-night/55 sm:text-2xl">on paper</span>
+                <span className="mt-5 block text-[2.6rem] leading-none text-gold sm:mt-7 sm:text-7xl">
+                  <Cedis value={intro ? 0 : slip.net} />
+                </span>
+                <span className="mt-1 block text-lg font-bold tracking-normal sm:text-2xl">in your account, every month</span>
+              </>
+            ) : (
+              <span className="text-[2.6rem] leading-none sm:text-7xl">What lands in your account</span>
+            )}
           </h1>
-          <p className="mt-5 max-w-md text-lg text-on-night/75">
-            PAYE on GRA's new bands and SSNIT at 5.5% of basic, worked out to the pesewa. Type your pay and see what
-            actually lands in your account.
-          </p>
-          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-on-night/65">
-            <span>✓ Free</span>
-            <span>✓ Nothing leaves your phone</span>
-            <span>✓ Tested against 400 payslips</span>
+          <p className="mt-4 max-w-md text-base text-on-night/85 sm:mt-6 sm:text-lg">
+            {slip ? (
+              <>
+                After PAYE and SSNIT for {monthName(slip.pay.pay_date)}, <Cedis value={slip.net * 12} /> a year. Worked out to the pesewa,
+                on your phone, from the GRA bands in force that month.
+              </>
+            ) : (
+              <>PAYE and SSNIT for Ghana, worked out to the pesewa from the GRA bands in force that month.</>
+            )}
           </p>
         </div>
 
-        <div className="stagger min-w-0">
-          <div className="rounded-[28px] bg-card p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] sm:p-7">
+        <div className="min-w-0">
+          <div className="rounded-2xl bg-card p-4 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] sm:p-6">
             <AmountInput id="basic" label="Monthly basic salary" value={inputs.basic} onChange={(v) => set({ basic: v })} size="xl" />
             <input
               type="range"
@@ -133,19 +156,19 @@ export function Hero({
               max={1000}
               value={pos}
               aria-label="Basic salary"
-              aria-valuetext={`GH₵ ${formatCedis(inputs.basic)}`}
+              aria-valuetext={`GH₵${formatCedis(inputs.basic)}`}
               onChange={(e) => set({ basic: sliderToCedis(Number(e.target.value)) * 100 })}
               className="slider mt-3"
               style={{ ["--fill" as string]: `${pos / 10}%` }}
             />
-            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
+            <div className="mt-2 grid grid-cols-5 gap-1.5">
               {QUICK.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => set({ basic: c * 100 })}
                   className={cx(
-                    "press tnum shrink-0 rounded-full border-2 px-3.5 py-1.5 text-sm font-semibold",
+                    "press tnum rounded-lg border-2 py-1.5 text-[13px] font-semibold sm:text-sm",
                     inputs.basic === c * 100 ? "border-ink bg-ink text-card" : "border-line text-ink-2 hover:border-ink-3",
                   )}
                 >
@@ -154,22 +177,22 @@ export function Hero({
               ))}
             </div>
 
-            <div className="mt-6 border-t-2 border-dashed border-line pt-5" aria-live="polite">
+            <div className="mt-5 border-t border-line pt-4">
               {slip ? (
                 <>
-                  <p className="text-sm font-medium text-ink-2">You take home</p>
-                  <p className="font-display text-[2.75rem] leading-none font-extrabold tracking-[-0.03em] text-ink sm:text-6xl">
-                    <Cedis value={intro ? 0 : slip.net} />
-                  </p>
-                  <p className="mt-2 text-sm text-ink-3">
-                    a month in {monthName(slip.pay.pay_date)} · <Cedis value={slip.net * 12} className="font-medium text-ink-2" /> a year
-                  </p>
-                  <div className="mt-5">
-                    <Breakdown slip={slip} />
-                  </div>
+                  <Breakdown slip={slip} />
+                  <SeptemberLine inputs={inputs} slip={slip} />
+                  <a
+                    href={shareLink(slip)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="press mt-4 inline-flex items-center gap-2 rounded-lg bg-[#1f9d55] px-4 py-2.5 text-sm font-semibold text-white"
+                  >
+                    <MessageCircle className="h-4 w-4" /> Share on WhatsApp
+                  </a>
                 </>
               ) : (
-                <p className="py-6 text-ink-2">
+                <p className="py-4 text-ink-2">
                   {error?.includes("table") || error?.includes("SSNIT")
                     ? `No published table for ${monthName(`${inputs.month}-01`)} yet. Pick another month below.`
                     : "Type your basic salary above."}
@@ -181,10 +204,10 @@ export function Hero({
               type="button"
               onClick={() => setMore((m) => !m)}
               aria-expanded={more}
-              className="press mt-5 flex w-full items-center justify-between rounded-2xl bg-well px-4 py-3 text-left text-sm font-semibold text-ink"
+              className="press mt-4 flex w-full items-center justify-between rounded-xl bg-well px-4 py-3 text-left text-sm font-semibold text-ink"
             >
-              Allowances, bonus, overtime, month…
-              <ChevronDown className={cx("h-5 w-5 transition-transform duration-500 ease-[var(--ease-spring)]", more && "rotate-180")} />
+              Allowances, bonus, overtime, Tier 3, pay month
+              <ChevronDown className={cx("h-5 w-5 shrink-0 transition-transform duration-500 ease-[var(--ease-spring)]", more && "rotate-180")} />
             </button>
             <div className={cx("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-out-quint)]", more ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
               <div className="min-h-0 overflow-hidden" inert={!more}>
@@ -200,7 +223,7 @@ export function Hero({
                       value={inputs.month}
                       min="2025-01"
                       onChange={(e) => e.target.value && set({ month: e.target.value })}
-                      className="w-full rounded-2xl border-2 border-transparent bg-well px-3.5 py-2 text-base font-medium text-ink outline-none focus:border-ink"
+                      className="w-full rounded-xl border-2 border-transparent bg-well px-3.5 py-2 text-base font-medium text-ink outline-none focus:border-ink"
                     />
                     <p className="mt-1.5 text-xs text-ink-3">Decides which GRA table applies.</p>
                   </div>
@@ -208,11 +231,11 @@ export function Hero({
                   <AmountInput label="Bonus paid earlier this year" hint="5% rate covers 15% of a year's basic." value={inputs.bonusEarlier} onChange={(v) => set({ bonusEarlier: v })} />
                   <AmountInput label="Overtime" value={inputs.overtime} onChange={(v) => set({ overtime: v })} />
                   <AmountInput label="Tier 3 contribution" hint="Relieved up to 16.5% of basic." value={inputs.tier3} onChange={(v) => set({ tier3: v })} />
-                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-well px-3.5 py-3 text-sm">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-well px-3.5 py-3 text-sm">
                     <input type="checkbox" checked={inputs.junior} onChange={(e) => set({ junior: e.target.checked })} className="h-5 w-5 accent-[var(--keep)]" />
                     <span><strong className="font-semibold text-ink">Junior staff</strong> <span className="text-ink-3">· 5–10% overtime</span></span>
                   </label>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-well px-3.5 py-3 text-sm">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-well px-3.5 py-3 text-sm">
                     <input type="checkbox" checked={inputs.nonResident} onChange={(e) => set({ nonResident: e.target.checked })} className="h-5 w-5 accent-[var(--keep)]" />
                     <span><strong className="font-semibold text-ink">Non-resident</strong> <span className="text-ink-3">· flat 25%</span></span>
                   </label>

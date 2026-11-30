@@ -77,16 +77,16 @@ export function Journey({ slip }: { slip: Slip }) {
 
   const steps = [
     {
-      title: "Follow your cedi.",
-      body: <>This is your GH₵ {formatCedis(slip.gross)}. Keep scrolling and watch where it goes.</>,
+      title: "Follow your cedi",
+      body: <>This stack is your GH₵{formatCedis(slip.gross)}. Keep scrolling and watch it get shared out.</>,
       label: "Your pay",
       value: slip.gross,
     },
     {
-      title: "SSNIT goes first.",
+      title: "SSNIT comes off first",
       body: (
         <>
-          5.5% of your basic, GH₵ {formatCedis(slip.ssnit_employee)}, comes off before any tax is worked out.
+          5.5% of your basic, GH₵{formatCedis(slip.ssnit_employee)}, comes off before any tax is worked out.
           {p.tier3 > 0 && " So does your Tier 3."} It is your pension, not a tax.
         </>
       ),
@@ -94,7 +94,7 @@ export function Journey({ slip }: { slip: Slip }) {
       value: afterSsnit,
     },
     {
-      title: freeWidth ? `The first GH₵ ${formatCedis(freeWidth).replace(".00", "")} is free.` : "No free slice.",
+      title: freeWidth ? `The first GH₵${formatCedis(freeWidth).replace(".00", "")} is tax-free` : "No tax-free slice",
       body: freeWidth ? (
         <>GRA charges nothing on the first slice of what is left. That part is yours whatever you earn.</>
       ) : (
@@ -104,21 +104,22 @@ export function Journey({ slip }: { slip: Slip }) {
       value: afterSsnit,
     },
     {
-      title: "Then each slice bites harder.",
+      title: "Then each band bites harder",
       body: (
         <>
           {rates.length > 1 ? `${rates.join(", ")}` : rates[0] ?? "25%"}, each rate charged only on the part of your pay
-          inside its band. PAYE comes to GH₵ {formatCedis(slip.paye)}.
+          inside its band. PAYE comes to GH₵{formatCedis(slip.paye)}.
         </>
       ),
       label: "After PAYE",
       value: slip.net,
     },
     {
-      title: "This is what lands.",
+      title: "What reaches your account",
       body: (
         <>
-          GH₵ {formatCedis(slip.net)} a month. Out of every cedi you earn, you keep {perCedi} pesewas.
+          GH₵{formatCedis(slip.net)} a month: {perCedi} pesewas of every cedi you earn. The gaps are what went to
+          SSNIT and GRA.
         </>
       ),
       label: "In your account",
@@ -168,11 +169,16 @@ export function Journey({ slip }: { slip: Slip }) {
                     </div>
                   </div>
                 )}
-                {showLabel && (
+                {showLabel ? (
                   <span className={cx("absolute inset-y-0 left-3 flex items-center text-xs font-semibold whitespace-nowrap sm:text-sm", fly ? "" : "text-on-night")}>
                     <span className={cx(fly && "sv jv-ink")} style={fly ? v(0.14, 0.06) : undefined}>
                       {s.label} · {formatCedis(s.amount).replace(/\.00$/, "")}
                     </span>
+                  </span>
+                ) : (
+                  // Too thin to write on: label it just outside, on the left.
+                  <span className="absolute top-1/2 right-full mr-2 -translate-y-1/2 text-[11px] font-semibold whitespace-nowrap text-on-night/60">
+                    {s.label} · {formatCedis(s.amount).replace(/\.00$/, "")}
                   </span>
                 )}
               </div>
@@ -211,7 +217,7 @@ export function Journey({ slip }: { slip: Slip }) {
   }
 
   return (
-    <section ref={ref} className="relative h-[460vh] bg-night text-on-night" aria-label="Where your pay goes">
+    <section ref={ref} className="relative h-[400vh] bg-night text-on-night" aria-label="Where your pay goes">
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
         <div className="mx-auto grid h-full w-full max-w-6xl grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-6 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:grid-rows-1 lg:items-center lg:gap-16 lg:py-16">
           <div className="min-w-0">
@@ -237,11 +243,15 @@ export function Journey({ slip }: { slip: Slip }) {
               ))}
             </div>
             {counter}
-            <p className={cx("mt-6 hidden items-center gap-2 text-sm text-on-night/50 transition-opacity duration-300 lg:flex", step > 0 && "opacity-0")}>
-              <ArrowDown className="h-4 w-4 animate-bounce" /> Scroll
-            </p>
+            <button
+              type="button"
+              onClick={() => document.getElementById("tools")?.scrollIntoView({ behavior: "smooth" })}
+              className="press mt-5 inline-flex items-center gap-2 rounded-lg border border-on-night/25 px-3 py-1.5 text-sm font-medium text-on-night/80 hover:bg-on-night/10"
+            >
+              <ArrowDown className="h-4 w-4" /> Skip to the payslip
+            </button>
           </div>
-          <div className="h-full min-h-0 px-12 lg:h-[64vh]">{stack}</div>
+          <div className="h-full min-h-0 px-16 lg:h-[64vh]">{stack}</div>
         </div>
       </div>
     </section>

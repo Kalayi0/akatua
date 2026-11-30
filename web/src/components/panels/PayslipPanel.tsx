@@ -60,7 +60,7 @@ export function PayslipPanel({ slip }: { slip: Slip }) {
         <p className="text-xs font-bold tracking-[0.18em] text-ink-3">DEDUCTIONS</p>
         <Row label="SSNIT, 5.5% of basic" dot="bg-ssnit"><Cedis value={slip.ssnit_employee} symbol={false} /></Row>
         {p.tier3 > 0 && <Row label="Tier 3" dot="bg-tier3"><Cedis value={p.tier3} symbol={false} /></Row>}
-        <Row label="PAYE" dot="bg-paye" note={p.resident ? `on GH₵ ${formatCedis(slip.chargeable)} chargeable` : `25% flat on GH₵ ${formatCedis(slip.chargeable)}`}>
+        <Row label="PAYE" dot="bg-paye" note={p.resident ? `on GH₵${formatCedis(slip.chargeable)} chargeable` : `25% flat on GH₵${formatCedis(slip.chargeable)}`}>
           <Cedis value={slip.paye} symbol={false} />
         </Row>
         {slip.bonus_tax > 0 && <Row label="Tax on bonus" dot="bg-flat" note={p.resident ? "5% flat" : "20% flat"}><Cedis value={slip.bonus_tax} symbol={false} /></Row>}
@@ -73,16 +73,16 @@ export function PayslipPanel({ slip }: { slip: Slip }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
-        <button type="button" onClick={copy} className="press lift inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-card">
+        <button type="button" onClick={copy} className="press lift inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-card">
           <span key={copied} className={cx(copied > 0 && "animate-pop")}>{copied > 0 ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</span>
           {copied > 0 ? "Copied" : "Copy payslip"}
         </button>
-        <button type="button" onClick={() => window.print()} className="press inline-flex items-center gap-2 rounded-full border-2 border-line px-5 py-2.5 text-sm font-semibold text-ink hover:border-ink-3">
+        <button type="button" onClick={() => window.print()} className="press inline-flex items-center gap-2 rounded-lg border-2 border-line px-5 py-2.5 text-sm font-semibold text-ink hover:border-ink-3">
           <Printer className="h-4 w-4" /> Print
         </button>
         {(slip.lines.length > 0 || slip.warnings.length > 0) && (
           <ul className="w-full space-y-1 pt-2 text-sm text-ink-3">
-            {slip.lines.map((l) => <li key={l.label}>• {l.label}: GH₵ {formatCedis(l.amount)}, {l.note}.</li>)}
+            {slip.lines.map((l) => <li key={l.label}>• {l.label}: GH₵{formatCedis(l.amount)}, {l.note}.</li>)}
             {slip.warnings.map((w) => <li key={w}>• {w} Treat it as close, not certain.</li>)}
           </ul>
         )}

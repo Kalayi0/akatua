@@ -38,7 +38,7 @@ export function BandsPanel({ slip }: { slip: Slip }) {
                   style={{ height: `${12 + (b.per_mille / max) * 88}%` }}
                 >
                   <div
-                    className="absolute inset-0 origin-bottom bg-paye"
+                    className={cx("absolute inset-0 origin-bottom", b.per_mille === 0 ? "bg-keep" : "bg-paye")}
                     style={{
                       transform: `scaleY(${fill})`,
                       transition: `transform 0.5s var(--ease-spring) ${i * 40}ms`,
@@ -64,7 +64,7 @@ export function BandsPanel({ slip }: { slip: Slip }) {
           </p>
         </div>
         <p className="text-sm text-ink-3">
-          <Cedis value={slip.paye} className="font-semibold text-ink" /> PAYE on GH₵ {formatCedis(slip.chargeable)}. A raise never lowers take-home pay: only the cedis above a step pay the higher rate.
+          <Cedis value={slip.paye} className="font-semibold text-ink" /> PAYE on GH₵{formatCedis(slip.chargeable)}. A raise never lowers take-home pay: only the cedis above a step pay the higher rate.
         </p>
       </div>
     </div>
