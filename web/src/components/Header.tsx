@@ -1,25 +1,13 @@
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "../lib/hooks";
-
+/** Just the wordmark. The kente stripe under it is Akatua's mark. The page
+ * follows the phone's light or dark setting, so there is no toggle. */
 export function Header() {
-  const [theme, toggle] = useTheme();
   return (
-    <header className="relative z-20">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 sm:px-6">
-        <a href="#top" className="press flex items-center gap-2" aria-label="Akatua, home">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-gold font-display text-lg font-bold text-night">₵</span>
-          <span className="font-display text-2xl font-bold tracking-tight text-on-night">akatua</span>
+    <header className="relative z-20 bg-night text-on-night">
+      <div className="mx-auto flex max-w-6xl items-center px-4 py-4 sm:px-6">
+        <a href="#top" className="press inline-block" aria-label="Akatua, home">
+          <span className="block font-display text-2xl leading-none font-extrabold tracking-[-0.02em]">akatua</span>
+          <span className="kente mt-1.5 block rounded-full" style={{ height: 3 }} aria-hidden="true" />
         </a>
-        <button
-          type="button"
-          onClick={toggle}
-          className="press ml-auto grid h-10 w-10 place-items-center rounded-full text-on-night hover:bg-on-night/10"
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          <span key={theme} className="animate-pop">
-            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </span>
-        </button>
       </div>
     </header>
   );

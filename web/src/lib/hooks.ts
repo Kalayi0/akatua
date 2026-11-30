@@ -44,25 +44,6 @@ export function useAnimatedNumber(target: number, duration = 260): number {
   return value;
 }
 
-export type Theme = "light" | "dark";
-
-export function useTheme(): [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(
-    () => (document.documentElement.getAttribute("data-theme") as Theme) ?? "light",
-  );
-  const toggle = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("akatua-theme", next);
-    } catch {
-      // Private windows can refuse storage; the toggle still works this visit.
-    }
-    setTheme(next);
-  };
-  return [theme, toggle];
-}
-
 /** Track how far the page has scrolled through an element and write it to
  * the CSS variable `--p` on that element, at most once a frame and without
  * re-rendering React. CSS does the rest with calc().

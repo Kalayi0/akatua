@@ -50,11 +50,13 @@ its reason.
    and would have broken every amount. Headlines are set big and tight, around
    72px on desktop. The take-home figure is the biggest thing on the page.
 3. **Colour: Kente night.** The opening screen is a near-black field
-   (#141414) with white type, and the take-home figure is set in kente gold
-   (#F2B705). Gold is the one accent: the take-home figure, the slider thumb
-   and the "you are here" dot. An earlier marigold version read as washed out.
-   - A thin stripe of green, gold and red, the colours of the cloth and the
-     flag, runs along the top of the page, and nowhere else.
+   (#141414) with white type. The three kente colours each have one job everywhere:
+   green (#1F9D55) is what you keep, red (#D7263D) is what goes to GRA, and
+   gold (#F2B705) is SSNIT, plus the slider thumb and the "you are here" dot. An earlier marigold version read as washed out.
+   - A thin stripe of green, gold and red sits under the "akatua" wordmark.
+     That is the mark; it appears nowhere else.
+   - The page follows the phone's light or dark setting. There is no toggle,
+     because the black hero is the same in both.
    - Below the hero, the page is a warm off-white with black ink.
    - Meaning colours stay the same everywhere: green is take-home, red is
      PAYE, gold is SSNIT, violet is Tier 3, and blue is the flat tax on bonus
@@ -87,7 +89,7 @@ its reason.
 | Reverse answer | typing | the answer rolls | NumberFlow |
 | Copy payslip | tap (rare, so allowed a flourish) | the icon morphs to a tick, and a toast rises | CSS |
 | Sections | scroll into view | fade up 16px | `animation-timeline: view()` inside `@supports`, otherwise shown at once |
-| Follow your cedi | scrolling through a pinned section | your own pay as a stack of notes: SSNIT turns gold and leaves, the tax-free slice turns green, red bites grow into each band, then fly off to GRA, and the take-home rolls down | `position: sticky`, `--p` per frame, transforms only; scrolling back plays it in reverse |
+| Follow your cedi | scrolling through a pinned section | your pay as 100 coins, one per pesewa of every cedi: SSNIT's turn gold and hop into the SSNIT pile, the tax-free ones light up, GRA's turn red and hop into the GRA pile, the rest turn green | `position: sticky`, `--p` per frame, each coin's own start and an arc made with `calc()`; scrolling back plays it in reverse |
 
 ## Avoid
 
@@ -131,3 +133,19 @@ What changed as a result:
 
 The palette stayed Kente night, by choice, although one reviewer wanted a
 light hero.
+
+## Second review and what followed, 30 November 2026
+
+The same three reviewers, fresh, scored the cleaned-up site 6, 5 and 6. The
+owner also found the stacked-box scroll story unattractive. The changes:
+
+- The salary is typed straight into the headline number. The input card is
+  gone, and the take-home figure sits under it in green.
+- One meaning per colour (above). Before, gold meant the take-home figure in
+  the hero but SSNIT everywhere else.
+- The scroll story became 100 coins hopping into labelled SSNIT and GRA
+  piles. The old grey boxes looked like a loading skeleton, and their arrows
+  pointed at nothing.
+- The theme toggle and the coin logo went. The tabs got plain names (Tax
+  bands, Old vs new, Work backwards, Employers) and wrap on a phone. The tool
+  panels lost their card and their letter-spaced capitals.

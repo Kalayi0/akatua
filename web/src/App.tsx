@@ -50,7 +50,6 @@ export default function App() {
   return (
     <>
       <div className="on-night bg-night">
-        <div className="kente" aria-hidden="true" />
         <Header />
       </div>
       <main>

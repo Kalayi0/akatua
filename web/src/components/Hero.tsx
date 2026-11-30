@@ -1,28 +1,30 @@
-import { ChevronDown, MessageCircle } from "lucide-react";
+import { ChevronDown, MessageCircle, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Slip } from "../lib/akatua.js";
 import { usePrefersReducedMotion } from "../lib/hooks";
 import { RATES_CHECKED, cedisToSlider, formatCedis, monthName, run, sliderToCedis, type Inputs } from "../lib/pay";
-import { AmountInput, Cedis, Percent, cx } from "./ui";
+import { AmountInput, Cedis, Percent, cx, useAmountText } from "./ui";
 
 const QUICK = [1500, 3000, 5000, 10000, 25000];
 
-/** The where-it-goes bar. Segments move with transform only: each is the
- * full width, scaled down and slid along, so nothing reflows as you drag. */
+/** The where-it-goes bar, on the dark field. Segments move with transform
+ * only: each is the full width, scaled down and slid along, so nothing
+ * reflows as you drag. Colours mean the same everywhere: green is what you
+ * keep, red goes to GRA, gold to SSNIT. */
 function Breakdown({ slip }: { slip: Slip }) {
   const parts = [
-    { key: "keep", label: "You keep", value: slip.net, color: "bg-keep" },
-    { key: "paye", label: "PAYE", value: slip.paye, color: "bg-paye" },
-    { key: "flat", label: "Bonus/overtime tax", value: slip.bonus_tax + slip.overtime_tax, color: "bg-flat" },
-    { key: "ssnit", label: "SSNIT", value: slip.ssnit_employee, color: "bg-ssnit" },
-    { key: "tier3", label: "Tier 3", value: slip.pay.tier3, color: "bg-tier3" },
+    { key: "keep", label: "You keep", value: slip.net, color: "bg-kente-green" },
+    { key: "paye", label: "PAYE, to GRA", value: slip.paye, color: "bg-kente-red" },
+    { key: "flat", label: "Bonus and overtime tax", value: slip.bonus_tax + slip.overtime_tax, color: "bg-kente-red/70" },
+    { key: "ssnit", label: "SSNIT", value: slip.ssnit_employee, color: "bg-gold" },
+    { key: "tier3", label: "Tier 3", value: slip.pay.tier3, color: "bg-gold/70" },
   ];
   const total = slip.gross || 1;
   let offset = 0;
   return (
     <div>
       <div
-        className="relative h-4 overflow-hidden rounded-full bg-well"
+        className="relative h-3 overflow-hidden rounded-full bg-on-night/10"
         role="img"
         aria-label={parts.filter((p) => p.value).map((p) => `${p.label} ${((p.value / total) * 100).toFixed(1)}%`).join(", ")}
       >
@@ -36,21 +38,17 @@ function Breakdown({ slip }: { slip: Slip }) {
           return <div key={p.key} className={cx("absolute inset-y-0 left-0 w-full origin-left", p.color)} style={style} />;
         })}
       </div>
-      <dl className="mt-4 grid grid-cols-3 gap-3">
+      <dl className="mt-3 grid gap-1.5 text-sm">
         {parts
-          .filter((p) => p.key === "keep" || p.key === "paye" || p.key === "ssnit" || p.value > 0)
-          .slice(0, 3)
+          .filter((p) => p.key !== "keep" && p.value > 0)
           .map((p) => (
-            <div key={p.key}>
-              <dt className="flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-ink-3">
+            <div key={p.key} className="flex items-center justify-between gap-3">
+              <dt className="flex items-center gap-2 text-on-night/70">
                 <span className={cx("h-2.5 w-2.5 rounded-full", p.color)} />
                 {p.label}
               </dt>
-              <dd className="mt-0.5 font-display text-base font-semibold text-ink sm:text-lg">
-                <Cedis value={p.value} symbol={false} />
-              </dd>
-              <dd className="text-xs text-ink-3">
-                <Percent value={(p.value / total) * 100} />
+              <dd className="tnum text-on-night">
+                <Cedis value={p.value} /> <span className="text-on-night/50">· <Percent value={(p.value / total) * 100} /></span>
               </dd>
             </div>
           ))}
@@ -69,12 +67,12 @@ function SeptemberLine({ inputs, slip }: { inputs: Inputs; slip: Slip }) {
   if (!before) return null;
   const d = slip.net - before.net;
   return (
-    <p className="mt-4 rounded-xl bg-well px-3.5 py-2.5 text-sm text-ink-2">
+    <p className="text-sm text-on-night/70">
       {d === 0 ? (
         <>The same as under the bands before 1 September.</>
       ) : (
         <>
-          <strong className={cx("font-semibold", d > 0 ? "text-keep" : "text-paye")}>
+          <strong className={cx("font-semibold", d > 0 ? "text-kente-green" : "text-kente-red")}>
             GH₵{formatCedis(Math.abs(d))} {d > 0 ? "more" : "less"}
           </strong>{" "}
           a month than under the bands before 1 September.
@@ -90,6 +88,43 @@ function shareLink(slip: Slip): string {
     `On a basic salary of GH₵${formatCedis(slip.pay.basic)} I take home GH₵${formatCedis(slip.net)} a month ` +
     `after PAYE and SSNIT (${monthName(slip.pay.pay_date)}). Work out yours: ${page}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+/** The salary, typed straight into the headline. */
+function HeadlineAmount({ value, onChange }: { value: number; onChange: (pesewas: number) => void }) {
+  const { text, error, change } = useAmountText(value, onChange);
+  return (
+    <div>
+      <label htmlFor="basic" className="text-sm font-semibold text-on-night/60">
+        Your basic salary, a month
+      </label>
+      <div
+        className={cx(
+          "group mt-1 flex items-baseline gap-2 border-b-2 border-dashed pb-1 transition-colors duration-200 focus-within:border-solid",
+          error ? "border-kente-red" : "border-on-night/25 focus-within:border-gold",
+        )}
+      >
+        <span className="font-display text-2xl font-extrabold text-on-night/45 sm:text-4xl">GH₵</span>
+        <input
+          id="basic"
+          inputMode="decimal"
+          autoComplete="off"
+          placeholder="0"
+          value={text}
+          aria-invalid={!!error}
+          aria-describedby={error ? "basic-e" : undefined}
+          onChange={(e) => change(e.target.value)}
+          className="tnum w-full min-w-0 bg-transparent font-display text-[2.6rem] leading-none font-extrabold tracking-[-0.03em] text-on-night outline-none placeholder:text-on-night/30 sm:text-7xl"
+        />
+        <Pencil aria-hidden="true" className="h-5 w-5 shrink-0 text-on-night/35 transition-opacity group-focus-within:opacity-0" />
+      </div>
+      {error && (
+        <p id="basic-e" role="alert" className="mt-1.5 text-sm text-kente-red">
+          {error}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export function Hero({
@@ -114,109 +149,101 @@ export function Hero({
   const pos = cedisToSlider(inputs.basic / 100);
 
   return (
-    <section id="top" className="bg-night pb-12 sm:pb-20">
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-3 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:items-center lg:gap-14">
-        <div className="min-w-0 text-on-night">
-          {/* The headline is the answer, and it changes as you type. */}
-          <h1 className="font-display font-extrabold tracking-[-0.03em] [--number-flow-mask-height:0.06em]" aria-live="polite">
+    <section id="top" className="on-night bg-night pb-14 text-on-night sm:pb-20">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-4 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="min-w-0">
+          <HeadlineAmount value={inputs.basic} onChange={(v) => set({ basic: v })} />
+          <input
+            type="range"
+            min={0}
+            max={1000}
+            value={pos}
+            aria-label="Basic salary"
+            aria-valuetext={`GH₵${formatCedis(inputs.basic)}`}
+            onChange={(e) => set({ basic: sliderToCedis(Number(e.target.value)) * 100 })}
+            className="slider slider-night mt-4"
+            style={{ ["--fill" as string]: `${pos / 10}%` }}
+          />
+          <div className="mt-2 grid grid-cols-5 gap-1.5">
+            {QUICK.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => set({ basic: c * 100 })}
+                className={cx(
+                  "press tnum rounded-lg border py-1.5 text-[13px] font-semibold sm:text-sm",
+                  inputs.basic === c * 100 ? "border-on-night bg-on-night text-night" : "border-on-night/20 text-on-night/75 hover:border-on-night/50",
+                )}
+              >
+                {c.toLocaleString("en-GB")}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-8 sm:mt-10" aria-live="polite">
             {slip ? (
               <>
-                <span className="block text-[2.6rem] leading-none text-on-night/55 sm:text-7xl">
-                  <Cedis value={slip.gross} />
-                </span>
-                <span className="mt-1 block text-lg font-bold tracking-normal text-on-night/55 sm:text-2xl">on paper</span>
-                <span className="mt-5 block text-[2.6rem] leading-none text-gold sm:mt-7 sm:text-7xl">
+                <p className="font-display text-[2.6rem] leading-none font-extrabold tracking-[-0.03em] text-kente-green sm:text-7xl">
                   <Cedis value={intro ? 0 : slip.net} />
-                </span>
-                <span className="mt-1 block text-lg font-bold tracking-normal sm:text-2xl">in your account, every month</span>
+                </p>
+                <p className="mt-2 text-lg font-bold sm:text-2xl">in your account, every month</p>
+                <p className="mt-2 text-sm text-on-night/60">
+                  {monthName(slip.pay.pay_date)} · <Cedis value={slip.net * 12} /> a year
+                  {slip.gross !== slip.pay.basic && (
+                    <>
+                      {" "}
+                      · from <Cedis value={slip.gross} /> gross
+                    </>
+                  )}
+                </p>
               </>
             ) : (
-              <span className="text-[2.6rem] leading-none sm:text-7xl">What lands in your account</span>
+              <p className="text-on-night/75">
+                {error?.includes("table") || error?.includes("SSNIT")
+                  ? `No published table for ${monthName(`${inputs.month}-01`)} yet. Pick another month below.`
+                  : "Type your basic salary above."}
+              </p>
             )}
-          </h1>
-          <p className="mt-4 max-w-md text-base text-on-night/85 sm:mt-6 sm:text-lg">
-            {slip ? (
-              <>
-                After PAYE and SSNIT for {monthName(slip.pay.pay_date)}, <Cedis value={slip.net * 12} /> a year. Worked out to the pesewa,
-                on your phone, from the GRA bands in force that month.
-              </>
-            ) : (
-              <>PAYE and SSNIT for Ghana, worked out to the pesewa from the GRA bands in force that month.</>
-            )}
-          </p>
+          </div>
         </div>
 
-        <div className="min-w-0">
-          <div className="rounded-2xl bg-card p-4 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] sm:p-6">
-            <AmountInput id="basic" label="Monthly basic salary" value={inputs.basic} onChange={(v) => set({ basic: v })} size="xl" />
-            <input
-              type="range"
-              min={0}
-              max={1000}
-              value={pos}
-              aria-label="Basic salary"
-              aria-valuetext={`GH₵${formatCedis(inputs.basic)}`}
-              onChange={(e) => set({ basic: sliderToCedis(Number(e.target.value)) * 100 })}
-              className="slider mt-3"
-              style={{ ["--fill" as string]: `${pos / 10}%` }}
-            />
-            <div className="mt-2 grid grid-cols-5 gap-1.5">
-              {QUICK.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => set({ basic: c * 100 })}
-                  className={cx(
-                    "press tnum rounded-lg border-2 py-1.5 text-[13px] font-semibold sm:text-sm",
-                    inputs.basic === c * 100 ? "border-ink bg-ink text-card" : "border-line text-ink-2 hover:border-ink-3",
-                  )}
+        <div className="min-w-0 space-y-5 lg:pt-7">
+          {slip && (
+            <>
+              <Breakdown slip={slip} />
+              <SeptemberLine inputs={inputs} slip={slip} />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a
+                  href={shareLink(slip)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="press inline-flex items-center gap-2 rounded-lg bg-[#1f9d55] px-4 py-2.5 text-sm font-semibold text-white"
                 >
-                  {c.toLocaleString("en-GB")}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-5 border-t border-line pt-4">
-              {slip ? (
-                <>
-                  <Breakdown slip={slip} />
-                  <SeptemberLine inputs={inputs} slip={slip} />
-                  <p className="mt-3 text-xs text-ink-3">
-                    Rates checked against GRA and SSNIT on {RATES_CHECKED}.{" "}
-                    <a href="#sources" className="underline underline-offset-2 hover:text-ink">
-                      Sources
-                    </a>
-                  </p>
-                  <a
-                    href={shareLink(slip)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="press mt-4 inline-flex items-center gap-2 rounded-lg bg-[#1f9d55] px-4 py-2.5 text-sm font-semibold text-white"
-                  >
-                    <MessageCircle className="h-4 w-4" /> Share on WhatsApp
+                  <MessageCircle className="h-4 w-4" /> Share on WhatsApp
+                </a>
+                <p className="text-xs text-on-night/50">
+                  Rates checked against GRA and SSNIT on {RATES_CHECKED}.{" "}
+                  <a href="#sources" className="underline underline-offset-2 hover:text-on-night">
+                    Sources
                   </a>
-                </>
-              ) : (
-                <p className="py-4 text-ink-2">
-                  {error?.includes("table") || error?.includes("SSNIT")
-                    ? `No published table for ${monthName(`${inputs.month}-01`)} yet. Pick another month below.`
-                    : "Type your basic salary above."}
                 </p>
-              )}
-            </div>
+              </div>
+            </>
+          )}
 
+          <div>
             <button
               type="button"
               onClick={() => setMore((m) => !m)}
               aria-expanded={more}
-              className="press mt-4 flex w-full items-center justify-between rounded-xl bg-well px-4 py-3 text-left text-sm font-semibold text-ink"
+              className="press flex w-full items-center justify-between rounded-lg border border-on-night/20 px-4 py-3 text-left text-sm font-semibold text-on-night hover:border-on-night/40"
             >
               Allowances, bonus, overtime, Tier 3, pay month
               <ChevronDown className={cx("h-5 w-5 shrink-0 transition-transform duration-500 ease-[var(--ease-spring)]", more && "rotate-180")} />
             </button>
             <div className={cx("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-out-quint)]", more ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
               <div className="min-h-0 overflow-hidden" inert={!more}>
-                <div className="grid gap-4 pt-4 sm:grid-cols-2">
+                <div className="mt-3 grid gap-4 rounded-xl bg-card p-4 text-ink sm:grid-cols-2">
                   <AmountInput label="Allowances" hint="Taxable cash: transport, rent, fuel…" value={inputs.allowances} onChange={(v) => set({ allowances: v })} />
                   <div>
                     <label htmlFor="month" className="mb-1.5 block text-sm font-medium text-ink-2">

@@ -1,3 +1,4 @@
+import NumberFlow from "@number-flow/react";
 import { ArrowDown } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import type { Slip } from "../lib/akatua.js";
@@ -5,57 +6,42 @@ import { formatCedis } from "../lib/pay";
 import { usePrefersReducedMotion, useScrollProgress } from "../lib/hooks";
 import { Cedis, cx } from "./ui";
 
-/** "Follow your cedi": the reader's own pay as a stack of cash, taken apart as
- * they scroll. The page never takes over the scroll; scrolling back runs it
- * in reverse. Every movement is a transform or opacity driven by one CSS
- * variable, --p, so nothing re-renders while you scroll except the step. */
+/** "Follow your cedi": the reader's pay as 100 coins, one for each pesewa of
+ * every cedi they earn. As they scroll, SSNIT's coins turn gold and hop into
+ * the SSNIT pile, the tax-free ones light up, GRA's turn red and hop into the
+ * GRA pile, and the rest turn green: what they keep. The page never takes
+ * over the scroll, and scrolling back runs it in reverse. Every coin moves by
+ * transform and opacity, driven by one CSS variable, --p. */
 
-// Where each step starts, as a share of the way through the section.
-const STEP_AT = [0, 0.14, 0.32, 0.48, 0.74];
+// Where each step starts, as a share of the way through the section. The
+// coins for a step move inside its window, so words and picture agree.
+const STEP_AT = [0, 0.1, 0.32, 0.46, 0.76];
 
-type Kind = "ssnit" | "tier3" | "free" | "band" | "flat";
-interface Slab {
-  key: string;
-  kind: Kind;
-  label: string;
-  amount: number; // pesewas
-  tax: number; // pesewas, may be fractional
+// The field is 19 cells wide and 10 tall: the SSNIT pile (3 columns), a gap,
+// the 10 by 10 coins, a gap, and the GRA pile (4 columns).
+const COLS = 19;
+const ROWS = 10;
+const GRID_LEFT = 4;
+const PENSION_COLS = 3;
+const TAX_LEFT = 15;
+const TAX_COLS = 4;
+
+/** Split 100 coins in proportion to the amounts, by largest remainder, so
+ * they always add up to exactly 100. */
+function hundredths(amounts: number[]): number[] {
+  const total = amounts.reduce((a, b) => a + b, 0) || 1;
+  const raw = amounts.map((a) => (a / total) * 100);
+  const out = raw.map(Math.floor);
+  const order = raw.map((r, i) => [r - Math.floor(r), i] as const).sort((a, b) => b[0] - a[0]);
+  const short = 100 - out.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < short; k++) out[order[k][1]] += 1;
+  return out;
 }
 
-function slabsFor(slip: Slip): Slab[] {
-  const p = slip.pay;
-  const slabs: Slab[] = [];
-  slabs.push({ key: "ssnit", kind: "ssnit", label: "SSNIT", amount: slip.ssnit_employee, tax: 0 });
-  if (p.tier3 > 0) slabs.push({ key: "tier3", kind: "tier3", label: "Tier 3", amount: p.tier3, tax: 0 });
+const v = (s: number, l: number, extra: Record<string, number> = {}) =>
+  ({ "--s": s, "--l": l, ...extra }) as CSSProperties;
 
-  const bands = slip.bands.filter((b) => b.taxed > 0);
-  let inBands = 0;
-  const bandSlabs: Slab[] = [];
-  if (bands.length) {
-    for (const b of bands) {
-      inBands += b.taxed;
-      bandSlabs.push({
-        key: `b${b.lower}`,
-        kind: b.perMille === 0 ? "free" : "band",
-        label: b.perMille === 0 ? "Tax-free" : `${b.perMille / 10}%`,
-        amount: b.taxed,
-        tax: (b.taxed * b.perMille) / 1000,
-      });
-    }
-  } else if (slip.chargeable > 0) {
-    inBands = slip.chargeable;
-    bandSlabs.push({ key: "flat25", kind: "band", label: "25% flat", amount: slip.chargeable, tax: slip.paye });
-  }
-  // Whatever is left (bonus and overtime taxed on their own) sits on top.
-  const rest = slip.gross - slip.ssnit_employee - p.tier3 - inBands;
-  if (rest > 0) {
-    slabs.push({ key: "flat", kind: "flat", label: "Bonus & overtime", amount: rest, tax: slip.bonus_tax + slip.overtime_tax });
-  }
-  // Highest band on top, the tax-free slice at the bottom, like a pile of notes.
-  return [...slabs, ...bandSlabs.reverse()];
-}
-
-const v = (s: number, l: number) => ({ "--s": s, "--l": l }) as CSSProperties;
+type Kind = "pension" | "tax" | "keep";
 
 export function Journey({ slip }: { slip: Slip }) {
   const reduced = usePrefersReducedMotion();
@@ -66,121 +52,142 @@ export function Journey({ slip }: { slip: Slip }) {
     setStep(s); // React skips the render when the step has not changed
   });
 
-  const p = slip.pay;
-  const slabs = slabsFor(slip);
+  if (slip.gross <= 0) return null;
+  const pay = slip.pay;
+  const pensionAmount = slip.ssnit_employee + pay.tier3;
+  const taxAmount = slip.paye + slip.bonus_tax + slip.overtime_tax;
+  const [P, T, K] = hundredths([pensionAmount, taxAmount, slip.net]);
+
   const firstBand = slip.bands[0];
-  const freeWidth = firstBand && firstBand.perMille === 0 ? firstBand.upper : null;
+  const freeWidth = pay.resident && firstBand && firstBand.perMille === 0 ? (firstBand.upper ?? 0) : 0;
+  const freeAmount = Math.min(freeWidth, slip.chargeable);
+  const F = Math.min(K, Math.round((freeAmount / slip.gross) * 100));
   const rates = slip.bands.filter((b) => b.taxed > 0 && b.perMille > 0).map((b) => `${b.perMille / 10}%`);
-  const afterSsnit = slip.gross - slip.ssnit_employee - p.tier3;
-  const perCedi = slip.gross ? Math.round((slip.net / slip.gross) * 100) : 0;
-  const taxed = slabs.filter((s) => s.tax > 0);
+
+  // Coins in reading order: pension first (top rows), then tax, then what
+  // you keep, so the kept coins end as one block at the bottom.
+  const coins: { kind: Kind; n: number; free: boolean }[] = [];
+  for (let i = 0; i < 100; i++) {
+    if (i < P) coins.push({ kind: "pension", n: i, free: false });
+    else if (i < P + T) coins.push({ kind: "tax", n: i - P, free: false });
+    else {
+      const n = i - P - T;
+      coins.push({ kind: "keep", n, free: n >= K - F });
+    }
+  }
+  const pStep = Math.min(0.012, 0.12 / Math.max(P, 1));
+  const tStep = Math.min(0.01, 0.18 / Math.max(T, 1));
+  const kStep = Math.min(0.004, 0.12 / Math.max(K, 1));
 
   const steps = [
     {
-      title: "Follow your cedi",
-      body: <>This stack is your GH₵{formatCedis(slip.gross)}. Keep scrolling and watch it get shared out.</>,
-      label: "Your pay",
-      value: slip.gross,
+      title: "Every cedi, as 100 pesewas",
+      body: <>Your GH₵{formatCedis(slip.gross)} as 100 coins, one for each pesewa of every cedi you earn. Keep scrolling to share them out.</>,
+      left: 100,
+      month: slip.gross,
     },
     {
-      title: "SSNIT comes off first",
+      title: `SSNIT takes ${P}`,
       body: (
         <>
-          5.5% of your basic, GH₵{formatCedis(slip.ssnit_employee)}, comes off before any tax is worked out.
-          {p.tier3 > 0 && " So does your Tier 3."} It is your pension, not a tax.
+          5.5% of your basic, GH₵{formatCedis(slip.ssnit_employee)}, goes to your pension first{pay.tier3 > 0 ? ", with your Tier 3" : ""}. It is
+          yours later, just not this month.
         </>
       ),
-      label: "After SSNIT",
-      value: afterSsnit,
+      left: 100 - P,
+      month: slip.gross - pensionAmount,
     },
     {
-      title: freeWidth ? `The first GH₵${formatCedis(freeWidth).replace(".00", "")} is tax-free` : "No tax-free slice",
+      title: freeWidth ? `${F} are never taxed` : "No tax-free slice",
       body: freeWidth ? (
-        <>GRA charges nothing on the first slice of what is left. That part is yours whatever you earn.</>
+        <>The first GH₵{formatCedis(freeWidth).replace(".00", "")} of what is left is tax-free, whatever you earn.</>
       ) : (
-        <>Non-residents pay a flat rate from the first cedi, with no tax-free slice.</>
+        <>Non-residents pay a flat rate from the first cedi.</>
       ),
-      label: "Still yours",
-      value: afterSsnit,
+      left: 100 - P,
+      month: slip.gross - pensionAmount,
     },
     {
-      title: "Then each band bites harder",
+      title: `GRA takes ${T}`,
       body: (
         <>
-          {rates.length > 1 ? `${rates.join(", ")}` : rates[0] ?? "25%"}, each rate charged only on the part of your pay
-          inside its band. PAYE comes to GH₵{formatCedis(slip.paye)}.
+          PAYE of GH₵{formatCedis(slip.paye)}: {rates.length ? rates.join(", ") : "25% flat"}, each charged only on the slice of your pay inside
+          its band.
         </>
       ),
-      label: "After PAYE",
-      value: slip.net,
+      left: K,
+      month: slip.net,
     },
     {
-      title: "What reaches your account",
-      body: (
-        <>
-          GH₵{formatCedis(slip.net)} a month: {perCedi} pesewas of every cedi you earn. The gaps are what went to
-          SSNIT and GRA.
-        </>
-      ),
-      label: "In your account",
-      value: slip.net,
+      title: `You keep ${K}`,
+      body: <>GH₵{formatCedis(slip.net)} lands in your account each month: {K} pesewas of every cedi you earn.</>,
+      left: K,
+      month: slip.net,
     },
   ];
 
-  const stack = (
-    <div className="relative mx-auto h-full w-full max-w-[360px]">
-      {/* Where the money goes, revealed as it flies off. */}
-      <span className="sv jv-fade absolute top-1/2 -left-1 z-10 -translate-x-full text-xs font-bold text-gold sm:text-sm" style={v(0.74, 0.05)}>
-        ← SSNIT
-      </span>
-      <span className="sv jv-fade absolute top-1/2 -right-1 z-10 translate-x-full text-xs font-bold text-kente-red sm:text-sm" style={v(0.74, 0.05)}>
-        GRA →
-      </span>
-      <div className="flex h-full flex-col gap-1.5">
-        {slabs.map((s) => {
-          const taxIndex = taxed.indexOf(s);
-          const share = slip.gross ? s.amount / slip.gross : 0;
-          const showLabel = share > 0.045;
-          const fly = s.kind === "ssnit" || s.kind === "tier3";
+  const field = (
+    <div className="relative mx-auto w-full max-w-[620px]">
+      {/* Pile labels, there from the start so every coin has somewhere to go */}
+      <div className="relative mb-2 h-10 text-xs font-bold sm:text-sm">
+        <div className="absolute left-0 whitespace-nowrap">
+          <p className="text-gold">To SSNIT</p>
+          <p className="sv jv-fade tnum font-semibold text-on-night/80" style={v(0.2, 0.08)}>
+            GH₵{formatCedis(pensionAmount)}
+          </p>
+        </div>
+        <div className="absolute right-0 text-right whitespace-nowrap">
+          <p className="text-kente-red">To GRA</p>
+          <p className="sv jv-fade tnum font-semibold text-on-night/80" style={v(0.62, 0.08)}>
+            GH₵{formatCedis(taxAmount)}
+          </p>
+        </div>
+      </div>
+
+      <div className="relative w-full" style={{ aspectRatio: `${COLS} / ${ROWS}` }}>
+        {/* The two piles' trays */}
+        <div
+          className="absolute inset-y-0 left-0 rounded-lg border border-dashed border-gold/40"
+          style={{ width: `${(PENSION_COLS / COLS) * 100}%` }}
+        />
+        <div
+          className="absolute inset-y-0 right-0 rounded-lg border border-dashed border-kente-red/50"
+          style={{ width: `${(TAX_COLS / COLS) * 100}%` }}
+        />
+
+        {coins.map((c, i) => {
+          const col = GRID_LEFT + (i % 10);
+          const row = Math.floor(i / 10);
+          let fly: CSSProperties | undefined;
+          if (c.kind === "pension") {
+            const tc = c.n % PENSION_COLS;
+            const tr = ROWS - 1 - Math.floor(c.n / PENSION_COLS);
+            fly = v(0.16 + c.n * pStep, 0.08, { "--dx": tc - col, "--dy": tr - row });
+          } else if (c.kind === "tax") {
+            const tc = TAX_LEFT + (c.n % TAX_COLS);
+            const tr = ROWS - 1 - Math.floor(c.n / TAX_COLS);
+            fly = v(0.54 + c.n * tStep, 0.08, { "--dx": tc - col, "--dy": tr - row });
+          }
           return (
-            <div key={s.key} className="relative min-h-[10px]" style={{ flexGrow: s.amount, flexBasis: 0 }}>
-              <div className={cx("absolute inset-0", fly && "sv jv-fly-left")} style={fly ? v(0.76, 0.12) : undefined}>
-                {/* The note itself */}
-                <div className="absolute inset-0 rounded-md bg-on-night/12 ring-1 ring-on-night/15 ring-inset" />
-                {fly && <div className="sv jv-fill absolute inset-0 origin-left rounded-md bg-gold" style={v(0.14, 0.12)} />}
-                {s.kind === "free" && <div className="sv jv-fade absolute inset-0 rounded-md bg-kente-green" style={v(0.32, 0.1)} />}
-                {(s.kind === "band" || s.kind === "flat") && (
-                  // Only the part you keep turns green; where the tax was stays a gap.
-                  <div
-                    className="sv jv-fade absolute inset-y-0 left-0 rounded-md bg-kente-green"
-                    style={{ ...v(0.8, 0.08), right: `${Math.max(3, (s.tax / s.amount) * 100)}%` }}
-                  />
-                )}
-                {s.tax > 0 && (
-                  <div
-                    className="absolute inset-y-0 right-0"
-                    style={{ width: `${Math.max(3, (s.tax / s.amount) * 100)}%` }}
-                  >
-                    <div className="sv jv-fly-right absolute inset-0" style={v(0.76 + taxIndex * 0.02, 0.12)}>
+            <div
+              key={i}
+              className="absolute"
+              style={{ left: `${(col / COLS) * 100}%`, top: `${(row / ROWS) * 100}%`, width: `${100 / COLS}%`, height: `${100 / ROWS}%` }}
+            >
+              <div className={cx("absolute inset-0", fly && "sv jv-hop")} style={fly}>
+                <div className={cx("absolute inset-0", fly && "jv-arc")}>
+                  <div className="coin absolute inset-[12%] rounded-full">
+                    {c.kind === "pension" && <div className="sv jv-fade absolute inset-0 rounded-full bg-gold" style={v(0.1 + c.n * 0.003, 0.04)} />}
+                    {c.kind === "tax" && <div className="sv jv-fade absolute inset-0 rounded-full bg-kente-red" style={v(0.46 + c.n * 0.003, 0.05)} />}
+                    {c.kind === "keep" && (
                       <div
-                        className="sv jv-fill-r absolute inset-0 origin-right rounded-md bg-kente-red"
-                        style={v(s.kind === "flat" ? 0.64 : 0.48 + taxIndex * 0.035, 0.08)}
+                        className="sv jv-fade absolute inset-0 rounded-full bg-kente-green"
+                        style={c.free ? v(0.32 + (c.n - (K - F)) * 0.004, 0.05) : v(0.76 + c.n * kStep, 0.05)}
                       />
-                    </div>
+                    )}
+                    <span className="absolute inset-0 hidden place-items-center font-display text-[11px] font-extrabold text-black/25 sm:grid">₵</span>
                   </div>
-                )}
-                {showLabel ? (
-                  <span className={cx("absolute inset-y-0 left-3 flex items-center text-xs font-semibold whitespace-nowrap sm:text-sm", fly ? "" : "text-on-night")}>
-                    <span className={cx(fly && "sv jv-ink")} style={fly ? v(0.14, 0.06) : undefined}>
-                      {s.label} · {formatCedis(s.amount).replace(/\.00$/, "")}
-                    </span>
-                  </span>
-                ) : (
-                  // Too thin to write on: label it just outside, on the left.
-                  <span className="absolute top-1/2 right-full mr-2 -translate-y-1/2 text-[11px] font-semibold whitespace-nowrap text-on-night/60">
-                    {s.label} · {formatCedis(s.amount).replace(/\.00$/, "")}
-                  </span>
-                )}
+                </div>
               </div>
             </div>
           );
@@ -189,19 +196,23 @@ export function Journey({ slip }: { slip: Slip }) {
     </div>
   );
 
-  const counter = (
-    <div className="mt-5 sm:mt-8">
-      <p className="text-sm font-medium text-on-night/60">{steps[step].label}</p>
-      <p className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em] text-gold sm:text-6xl">
-        <Cedis value={steps[step].value} />
-      </p>
-    </div>
+  const skip = (className: string) => (
+    <button
+      type="button"
+      onClick={() => document.getElementById("tools")?.scrollIntoView({ behavior: "smooth" })}
+      className={cx(
+        "press mt-5 items-center gap-2 rounded-lg border border-on-night/25 px-3 py-1.5 text-sm font-medium text-on-night/80 hover:bg-on-night/10",
+        className,
+      )}
+    >
+      <ArrowDown className="h-4 w-4" /> Skip to the payslip
+    </button>
   );
 
   if (reduced) {
     return (
-      <section className="bg-night px-4 py-16 text-on-night sm:px-6" aria-label="Where your pay goes" style={{ "--p": 0.72 } as CSSProperties}>
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2">
+      <section className="bg-night px-4 py-16 text-on-night sm:px-6" aria-label="Where your pay goes" style={{ "--p": 1 } as CSSProperties}>
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:items-center">
           <ol className="space-y-6">
             {steps.map((s) => (
               <li key={s.title}>
@@ -210,7 +221,7 @@ export function Journey({ slip }: { slip: Slip }) {
               </li>
             ))}
           </ol>
-          <div className="h-[420px]">{stack}</div>
+          {field}
         </div>
       </section>
     );
@@ -219,15 +230,12 @@ export function Journey({ slip }: { slip: Slip }) {
   return (
     <section ref={ref} className="relative h-[400vh] bg-night text-on-night" aria-label="Where your pay goes">
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
-        <div className="mx-auto grid h-full w-full max-w-6xl grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-6 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:grid-rows-1 lg:items-center lg:gap-16 lg:py-16">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
           <div className="min-w-0">
-            {/* Progress: one tick per step */}
-            <div className="flex gap-1.5" aria-hidden="true">
-              {steps.map((s, i) => (
-                <span key={s.title} className={cx("h-1.5 rounded-full transition-all duration-500", i <= step ? "w-8 bg-gold" : "w-4 bg-on-night/20")} />
-              ))}
-            </div>
-            <div className="relative mt-5 min-h-[9.5rem] sm:min-h-[12rem]" aria-live="polite">
+            <p className="tnum text-sm font-semibold text-on-night/50">
+              {step + 1} of {steps.length}
+            </p>
+            <div className="relative mt-2 min-h-[8.5rem] sm:min-h-[11rem]" aria-live="polite">
               {steps.map((s, i) => (
                 <div
                   key={s.title}
@@ -238,20 +246,25 @@ export function Journey({ slip }: { slip: Slip }) {
                   )}
                 >
                   <h2 className="font-display text-[2.1rem] leading-[0.95] font-extrabold tracking-[-0.03em] sm:text-6xl">{s.title}</h2>
-                  <p className="mt-3 max-w-md text-base text-on-night/70 sm:text-lg">{s.body}</p>
+                  <p className="mt-3 max-w-md text-base text-on-night/75 sm:text-lg">{s.body}</p>
                 </div>
               ))}
             </div>
-            {counter}
-            <button
-              type="button"
-              onClick={() => document.getElementById("tools")?.scrollIntoView({ behavior: "smooth" })}
-              className="press mt-5 inline-flex items-center gap-2 rounded-lg border border-on-night/25 px-3 py-1.5 text-sm font-medium text-on-night/80 hover:bg-on-night/10"
-            >
-              <ArrowDown className="h-4 w-4" /> Skip to the payslip
-            </button>
+            <div className="mt-3 sm:mt-6">
+              <p className="text-sm font-medium text-on-night/60">Left with you, of every cedi</p>
+              <p className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em] text-kente-green sm:text-6xl">
+                <NumberFlow value={steps[step].left} className="tnum" /> <span className="text-2xl sm:text-3xl">pesewas</span>
+              </p>
+              <p className="mt-2 text-sm text-on-night/60">
+                <Cedis value={steps[step].month} /> a month
+              </p>
+            </div>
+            {skip("hidden lg:inline-flex")}
           </div>
-          <div className="h-full min-h-0 px-16 lg:h-[64vh]">{stack}</div>
+          <div className="min-w-0">
+            {field}
+            {skip("inline-flex lg:hidden")}
+          </div>
         </div>
       </div>
     </section>

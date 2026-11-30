@@ -49,7 +49,7 @@ export function PayslipPanel({ slip }: { slip: Slip }) {
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <div>
-        <p className="text-xs font-bold tracking-[0.18em] text-ink-3">EARNINGS</p>
+        <p className="text-sm font-semibold text-ink-2">Earnings</p>
         <Row label="Basic salary"><Cedis value={p.basic} symbol={false} /></Row>
         {p.allowances > 0 && <Row label="Allowances"><Cedis value={p.allowances} symbol={false} /></Row>}
         {p.bonus > 0 && <Row label="Bonus"><Cedis value={p.bonus} symbol={false} /></Row>}
@@ -57,7 +57,7 @@ export function PayslipPanel({ slip }: { slip: Slip }) {
         <Row label="Gross pay" strong><Cedis value={slip.gross} symbol={false} /></Row>
       </div>
       <div>
-        <p className="text-xs font-bold tracking-[0.18em] text-ink-3">DEDUCTIONS</p>
+        <p className="text-sm font-semibold text-ink-2">Deductions</p>
         <Row label="SSNIT, 5.5% of basic" dot="bg-ssnit"><Cedis value={slip.ssnit_employee} symbol={false} /></Row>
         {p.tier3 > 0 && <Row label="Tier 3" dot="bg-tier3"><Cedis value={p.tier3} symbol={false} /></Row>}
         <Row label="PAYE" dot="bg-paye" note={p.resident ? `on GH₵${formatCedis(slip.chargeable)} chargeable` : `25% flat on GH₵${formatCedis(slip.chargeable)}`}>

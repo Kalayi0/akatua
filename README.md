@@ -54,21 +54,21 @@ plus a total, and prints what is due to GRA, SSNIT and the Tier 2 trustee.
 
 [`web/`](web) is a React + TypeScript site built with Vite and Tailwind. The
 design decisions, and the research behind them, are in
-[`web/DESIGN.md`](web/DESIGN.md). The headline is the answer: your pay on
-paper and what reaches your account, rolling digit by digit as you type,
-drag or tap a salary. The salary box sits right under it, with how the
-September bands changed your pay and a WhatsApp share button. Scrolling on,
-"Follow your cedi" takes your own payslip apart, and one set of tabs holds the
-rest:
+[`web/DESIGN.md`](web/DESIGN.md). You type your salary straight into the
+headline, and what reaches your account rolls into place beneath it, digit by
+digit. Beside it are where the rest goes, how the September bands changed
+your pay, and a WhatsApp share button. Scrolling on, "Follow your cedi" shows
+your pay as 100 coins and shares them out between SSNIT, GRA and you. One set
+of tabs holds the rest:
 
 - **Payslip.** Every line, ready to copy into WhatsApp or print.
-- **Bands.** A staircase that fills band by band, with the marginal rate
+- **Tax bands.** A staircase that fills band by band, with the marginal rate
   set against the average rate.
-- **September.** The same pay under the old table and the new one, with you
+- **Old vs new.** The same pay under the old table and the new one, with you
   marked on the curve.
-- **Reverse.** Type the take-home pay you want and it finds the basic salary
+- **Work backwards.** Type the take-home pay you want and it finds the basic salary
   that reaches it, exactly.
-- **Employer.** Cost and what is owed to GRA, SSNIT and the Tier 2 trustee,
+- **Employers.** Cost and what is owed to GRA, SSNIT and the Tier 2 trustee,
   scaled by headcount.
 
 The only animation dependency is NumberFlow, about 6 kB. The springs are CSS

@@ -135,6 +135,15 @@ label {
   outline-color: var(--gold);
 }
 
+/* Forms inside a light panel on the black field keep the ink focus ring;
+   the headline salary shows focus with its underline instead. */
+.on-night .bg-card :focus-visible {
+  outline-color: var(--ink);
+}
+#basic:focus-visible {
+  outline: none;
+}
+
 /* The kente stripe: green, gold, red, in equal parts. */
 .kente {
   height: 6px;
@@ -213,6 +222,24 @@ label {
   border: 4px solid var(--card);
   box-shadow: 0 0 0 2px var(--ink);
 }
+/* The slider on the black field */
+.slider-night::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--on-night) var(--fill, 0%), rgb(255 255 255 / 0.14) var(--fill, 0%));
+}
+.slider-night::-moz-range-track {
+  background: rgb(255 255 255 / 0.14);
+}
+.slider-night::-moz-range-progress {
+  background: var(--on-night);
+}
+.slider-night::-webkit-slider-thumb {
+  border-color: var(--night);
+  box-shadow: 0 0 0 2px var(--on-night), 0 6px 16px -4px rgb(0 0 0 / 0.6);
+}
+.slider-night::-moz-range-thumb {
+  border-color: var(--night);
+  box-shadow: 0 0 0 2px var(--on-night);
+}
 .slider:active::-webkit-slider-thumb {
   transform: scale(1.2);
 }
@@ -224,25 +251,27 @@ label {
 .sv {
   --t: clamp(0, (var(--p, 0) - var(--s, 0)) / var(--l, 1), 1);
 }
-.jv-fill {
-  transform: scaleX(var(--t));
-}
-.jv-fill-r {
-  transform: scaleX(var(--t));
-}
 .jv-fade {
   opacity: var(--t);
 }
-.jv-ink {
-  color: color-mix(in srgb, var(--night) calc(var(--t) * 100%), var(--on-night));
+/* A coin hops to its pile: it travels the whole way (--dx, --dy, in coins)
+   and rises and swells in an arc halfway, like a coin tossed onto a stack. */
+.jv-hop {
+  transform: translate(calc(var(--t) * var(--dx) * 100%), calc(var(--t) * var(--dy) * 100%));
 }
-.jv-fly-left {
-  transform: translateX(calc(var(--t) * -115%)) rotate(calc(var(--t) * -6deg));
-  opacity: calc(1 - var(--t));
+.jv-arc {
+  transform: translateY(calc(var(--t) * (1 - var(--t)) * -360%)) scale(calc(1 + var(--t) * (1 - var(--t)) * 0.9));
 }
-.jv-fly-right {
-  transform: translateX(calc(var(--t) * 340%)) rotate(calc(var(--t) * 14deg));
-  opacity: calc(1 - var(--t));
+.coin {
+  background: #e9e2cf;
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.22),
+    inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+.coin > * {
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.22),
+    inset 0 0 0 1px rgb(0 0 0 / 0.1);
 }
 
 /* Panels swap with a quick crossfade and slide, using the View Transitions
