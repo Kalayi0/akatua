@@ -231,6 +231,43 @@ label {
   transform: scale(1.2);
 }
 
+/* Scroll-linked pieces. useScrollProgress writes --p (0 to 1) on a section;
+   each piece says when its own move starts (--s) and how long it lasts (--l),
+   and --t is how far through that move it is. Only transform and opacity
+   change. */
+.sv {
+  --t: clamp(0, (var(--p, 0) - var(--s, 0)) / var(--l, 1), 1);
+}
+.jv-fill {
+  transform: scaleX(var(--t));
+}
+.jv-fill-r {
+  transform: scaleX(var(--t));
+}
+.jv-fade {
+  opacity: var(--t);
+}
+.jv-ink {
+  color: color-mix(in srgb, var(--night) calc(var(--t) * 100%), var(--on-night));
+}
+.jv-fly-left {
+  transform: translateX(calc(var(--t) * -115%)) rotate(calc(var(--t) * -6deg));
+  opacity: calc(1 - var(--t));
+}
+.jv-fly-right {
+  transform: translateX(calc(var(--t) * 340%)) rotate(calc(var(--t) * 14deg));
+  opacity: calc(1 - var(--t) * 0.95);
+}
+
+/* "everything." comes apart as you scroll away: each letter lets go a beat
+   after the one before and falls faster as it goes. */
+.fall {
+  display: inline-block;
+  --f: clamp(0, (var(--p, 0) - 0.03 - var(--i) * 0.022) * 5, 1);
+  transform: translateY(calc(var(--f) * var(--f) * 260px)) rotate(calc(var(--f) * var(--r) * 1deg));
+  opacity: calc(1 - var(--f) * var(--f));
+}
+
 /* Panels swap with a quick crossfade and slide, using the View Transitions
    API where the browser has it. */
 /* Only the panel moves; the rest of the page must not crossfade. */
@@ -266,6 +303,10 @@ label {
   }
   .marquee-track {
     animation: none !important;
+  }
+  .fall {
+    transform: none !important;
+    opacity: 1 !important;
   }
   *,
   *::before,

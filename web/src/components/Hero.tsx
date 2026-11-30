@@ -1,11 +1,31 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { Slip } from "../lib/akatua.js";
-import { usePrefersReducedMotion } from "../lib/hooks";
+import { usePrefersReducedMotion, useScrollProgress } from "../lib/hooks";
 import { cedisToSlider, formatCedis, monthName, sliderToCedis, type Inputs } from "../lib/pay";
 import { AmountInput, Cedis, Percent, cx } from "./ui";
 
 const QUICK = [1500, 3000, 5000, 10000, 25000];
+
+// How far each letter of "everything." spins as it falls, in degrees.
+const SPIN = [-28, 18, -12, 34, -40, 22, -16, 30, -24, 12, 48];
+
+/** The word the page is about, coming apart one letter at a time as you
+ * scroll away. Screen readers get the plain word. */
+function FallingWord({ word }: { word: string }) {
+  return (
+    <span className="text-gold">
+      <span className="sr-only">{word}</span>
+      <span aria-hidden="true" className="inline-block whitespace-nowrap">
+        {[...word].map((ch, i) => (
+          <span key={i} className="fall" style={{ "--i": i, "--r": SPIN[i % SPIN.length] } as CSSProperties}>
+            {ch}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 /** The where-it-goes bar. Segments move with transform only: each is the
  * full width, scaled down and slid along, so nothing reflows as you drag. */
@@ -71,6 +91,7 @@ export function Hero({
   error: string | null;
 }) {
   const reduced = usePrefersReducedMotion();
+  const sectionRef = useScrollProgress<HTMLElement>("leave", !reduced);
   // On first visit the figure rolls up from zero, once.
   const [intro, setIntro] = useState(!reduced);
   useEffect(() => {
@@ -81,7 +102,7 @@ export function Hero({
   const pos = cedisToSlider(inputs.basic / 100);
 
   return (
-    <section id="top" className="relative overflow-hidden bg-night pb-16 sm:pb-24">
+    <section ref={sectionRef} id="top" className="relative overflow-hidden bg-night pb-16 sm:pb-24">
       {/* A big soft ring behind the card: flat shapes, no glow. */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 -bottom-56 h-[640px] w-[640px] rounded-full border-[90px] border-on-night/[0.04]" />
       <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-6 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-center lg:gap-14">
@@ -90,7 +111,7 @@ export function Hero({
           <h1 className="mt-3 font-display text-[2.9rem] leading-[0.95] font-extrabold tracking-[-0.035em] sm:text-7xl">
             Your salary,
             <br />
-            minus <span className="text-gold">everything.</span>
+            minus <FallingWord word="everything." />
           </h1>
           <p className="mt-5 max-w-md text-lg text-on-night/75">
             PAYE on GRA's new bands and SSNIT at 5.5% of basic, worked out to the pesewa. Type your pay and see what

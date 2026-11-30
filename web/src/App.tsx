@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
+import { Journey } from "./components/Journey";
 import { PrintSlip } from "./components/PrintSlip";
 import { Ticker } from "./components/Ticker";
 import { Tools } from "./components/Tools";
@@ -33,6 +34,7 @@ export default function App() {
       <main>
         <Hero inputs={inputs} set={set} slip={result.slip} error={result.error} />
         <Ticker />
+        {result.slip && <Journey slip={result.slip} />}
         <Tools
           inputs={inputs}
           slip={result.slip}

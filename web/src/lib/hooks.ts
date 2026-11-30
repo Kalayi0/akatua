@@ -62,3 +62,48 @@ export function useTheme(): [Theme, () => void] {
   };
   return [theme, toggle];
 }
+
+/** Track how far the page has scrolled through an element and write it to
+ * the CSS variable `--p` on that element, at most once a frame and without
+ * re-rendering React. CSS does the rest with calc().
+ *
+ * - "through": 0 when the element's top reaches the top of the viewport, 1
+ *   when its bottom reaches the bottom. For tall sections with a sticky child.
+ * - "leave": 0 at the top of the page, 1 once the element has scrolled out.
+ *
+ * `onProgress` runs on the same frame, for the few things CSS cannot do. */
+export function useScrollProgress<T extends HTMLElement>(
+  mode: "through" | "leave",
+  enabled = true,
+  onProgress?: (p: number) => void,
+) {
+  const ref = useRef<T>(null);
+  const callback = useRef(onProgress);
+  callback.current = onProgress;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !enabled) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const r = el.getBoundingClientRect();
+      const span = mode === "through" ? r.height - window.innerHeight : r.height;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
+      el.style.setProperty("--p", p.toFixed(4));
+      callback.current?.(p);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      el.style.removeProperty("--p");
+    };
+  }, [mode, enabled]);
+  return ref;
+}

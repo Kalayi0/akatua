@@ -86,11 +86,15 @@ its reason.
 | Copy payslip | tap (rare, so allowed a flourish) | the icon morphs to a tick, and a toast rises | CSS |
 | Rate ticker | always, slowly | the PAYE bands scroll past like a market ticker | CSS marquee; paused on hover, stopped under reduced motion |
 | Sections | scroll into view | fade up 16px | `animation-timeline: view()` inside `@supports`, otherwise shown at once |
+| Headline | scrolling away from the top | the letters of "everything." let go one by one and fall, spinning | one `--p` variable written per frame, `calc()` per letter |
+| Follow your cedi | scrolling through a pinned section | your own pay as a stack of notes: SSNIT turns gold and leaves, the tax-free slice turns green, red bites grow into each band, then fly off to GRA, and the take-home rolls down | `position: sticky`, `--p` per frame, transforms only; scrolling back plays it in reverse |
+| Rate ticker | scroll speed | races ahead as you scroll down, runs backwards as you scroll up, then coasts back | Web Animations `playbackRate` |
 
 ## Avoid
 
 - Glows, gradient text, glass effects, and a label over every section.
 - Animating width, height, top or left, or `transition: all`.
-- Scroll-jacking, parallax, and magnetic or tilt cursor effects.
+- Scroll-jacking, parallax, and magnetic or tilt cursor effects. Scroll-linked motion is fine because the reader stays in control: the page never takes over the scroll, and scrolling back runs it in reverse.
+- Scroll-linked motion under reduced motion. Akatua instead shows the story as a plain list beside a still picture.
 - Motion as the only way to show information. Under reduced motion, keep the
   fades and drop the travel.
