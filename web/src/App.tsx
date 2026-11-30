@@ -49,7 +49,7 @@ export default function App() {
 
   return (
     <>
-      <div className="on-night bg-night">
+      <div className="bg-cream">
         <Header />
       </div>
       <main>

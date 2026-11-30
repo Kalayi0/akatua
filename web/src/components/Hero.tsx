@@ -1,4 +1,4 @@
-import { ChevronDown, MessageCircle, Pencil } from "lucide-react";
+import { ChevronDown, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Slip } from "../lib/akatua.js";
 import { usePrefersReducedMotion } from "../lib/hooks";
@@ -24,7 +24,7 @@ function Breakdown({ slip }: { slip: Slip }) {
   return (
     <div>
       <div
-        className="relative h-3 overflow-hidden rounded-full bg-on-night/10"
+        className="relative h-3 overflow-hidden rounded-full bg-well"
         role="img"
         aria-label={parts.filter((p) => p.value).map((p) => `${p.label} ${((p.value / total) * 100).toFixed(1)}%`).join(", ")}
       >
@@ -43,12 +43,12 @@ function Breakdown({ slip }: { slip: Slip }) {
           .filter((p) => p.key !== "keep" && p.value > 0)
           .map((p) => (
             <div key={p.key} className="flex items-center justify-between gap-3">
-              <dt className="flex items-center gap-2 text-on-night/70">
+              <dt className="flex items-center gap-2 text-ink-2">
                 <span className={cx("h-2.5 w-2.5 rounded-full", p.color)} />
                 {p.label}
               </dt>
-              <dd className="tnum text-on-night">
-                <Cedis value={p.value} /> <span className="text-on-night/50">· <Percent value={(p.value / total) * 100} /></span>
+              <dd className="tnum text-ink">
+                <Cedis value={p.value} /> <span className="text-ink-3">· <Percent value={(p.value / total) * 100} /></span>
               </dd>
             </div>
           ))}
@@ -67,12 +67,12 @@ function SeptemberLine({ inputs, slip }: { inputs: Inputs; slip: Slip }) {
   if (!before) return null;
   const d = slip.net - before.net;
   return (
-    <p className="text-sm text-on-night/70">
+    <p className="text-sm text-ink-2">
       {d === 0 ? (
         <>The same as under the bands before 1 September.</>
       ) : (
         <>
-          <strong className={cx("font-semibold", d > 0 ? "text-kente-green" : "text-kente-red")}>
+          <strong className={cx("font-semibold", d > 0 ? "text-keep" : "text-paye")}>
             GH₵{formatCedis(Math.abs(d))} {d > 0 ? "more" : "less"}
           </strong>{" "}
           a month than under the bands before 1 September.
@@ -95,16 +95,16 @@ function HeadlineAmount({ value, onChange }: { value: number; onChange: (pesewas
   const { text, error, change } = useAmountText(value, onChange);
   return (
     <div>
-      <label htmlFor="basic" className="text-sm font-semibold text-on-night/60">
+      <label htmlFor="basic" className="text-sm font-semibold text-ink-3">
         Your basic salary, a month
       </label>
       <div
         className={cx(
           "group mt-1 flex items-baseline gap-2 border-b-2 border-dashed pb-1 transition-colors duration-200 focus-within:border-solid",
-          error ? "border-kente-red" : "border-on-night/25 focus-within:border-gold",
+          error ? "border-paye" : "border-line focus-within:border-ink",
         )}
       >
-        <span className="font-display text-2xl font-extrabold text-on-night/45 sm:text-4xl">GH₵</span>
+        <span className="font-display text-xl font-extrabold text-ink-3 sm:text-3xl">GH₵</span>
         <input
           id="basic"
           inputMode="decimal"
@@ -114,12 +114,11 @@ function HeadlineAmount({ value, onChange }: { value: number; onChange: (pesewas
           aria-invalid={!!error}
           aria-describedby={error ? "basic-e" : undefined}
           onChange={(e) => change(e.target.value)}
-          className="tnum w-full min-w-0 bg-transparent font-display text-[2.6rem] leading-none font-extrabold tracking-[-0.03em] text-on-night outline-none placeholder:text-on-night/30 sm:text-7xl"
+          className="tnum w-full min-w-0 bg-transparent font-display text-[2.1rem] leading-none font-extrabold tracking-[-0.03em] text-ink outline-none placeholder:text-ink-3/60 sm:text-6xl"
         />
-        <Pencil aria-hidden="true" className="h-5 w-5 shrink-0 text-on-night/35 transition-opacity group-focus-within:opacity-0" />
       </div>
       {error && (
-        <p id="basic-e" role="alert" className="mt-1.5 text-sm text-kente-red">
+        <p id="basic-e" role="alert" className="mt-1.5 text-sm text-paye">
           {error}
         </p>
       )}
@@ -149,7 +148,7 @@ export function Hero({
   const pos = cedisToSlider(inputs.basic / 100);
 
   return (
-    <section id="top" className="on-night bg-night pb-14 text-on-night sm:pb-20">
+    <section id="top" className="bg-cream pb-14 text-ink sm:pb-20">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-4 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
         <div className="min-w-0">
           <HeadlineAmount value={inputs.basic} onChange={(v) => set({ basic: v })} />
@@ -161,7 +160,7 @@ export function Hero({
             aria-label="Basic salary"
             aria-valuetext={`GH₵${formatCedis(inputs.basic)}`}
             onChange={(e) => set({ basic: sliderToCedis(Number(e.target.value)) * 100 })}
-            className="slider slider-night mt-4"
+            className="slider mt-4"
             style={{ ["--fill" as string]: `${pos / 10}%` }}
           />
           <div className="mt-2 grid grid-cols-5 gap-1.5">
@@ -172,7 +171,7 @@ export function Hero({
                 onClick={() => set({ basic: c * 100 })}
                 className={cx(
                   "press tnum rounded-lg border py-1.5 text-[13px] font-semibold sm:text-sm",
-                  inputs.basic === c * 100 ? "border-on-night bg-on-night text-night" : "border-on-night/20 text-on-night/75 hover:border-on-night/50",
+                  inputs.basic === c * 100 ? "border-ink bg-ink text-cream" : "border-line text-ink-2 hover:border-ink-3",
                 )}
               >
                 {c.toLocaleString("en-GB")}
@@ -183,11 +182,11 @@ export function Hero({
           <div className="mt-8 sm:mt-10" aria-live="polite">
             {slip ? (
               <>
-                <p className="font-display text-[2.6rem] leading-none font-extrabold tracking-[-0.03em] text-kente-green sm:text-7xl">
+                <p className="font-display text-[3.1rem] leading-none font-extrabold tracking-[-0.035em] text-keep sm:text-8xl">
                   <Cedis value={intro ? 0 : slip.net} />
                 </p>
                 <p className="mt-2 text-lg font-bold sm:text-2xl">in your account, every month</p>
-                <p className="mt-2 text-sm text-on-night/60">
+                <p className="mt-2 text-sm text-ink-3">
                   {monthName(slip.pay.pay_date)} · <Cedis value={slip.net * 12} /> a year
                   {slip.gross !== slip.pay.basic && (
                     <>
@@ -198,7 +197,7 @@ export function Hero({
                 </p>
               </>
             ) : (
-              <p className="text-on-night/75">
+              <p className="text-ink-2">
                 {error?.includes("table") || error?.includes("SSNIT")
                   ? `No published table for ${monthName(`${inputs.month}-01`)} yet. Pick another month below.`
                   : "Type your basic salary above."}
@@ -221,9 +220,9 @@ export function Hero({
                 >
                   <MessageCircle className="h-4 w-4" /> Share on WhatsApp
                 </a>
-                <p className="text-xs text-on-night/50">
+                <p className="text-xs text-ink-3">
                   Rates checked against GRA and SSNIT on {RATES_CHECKED}.{" "}
-                  <a href="#sources" className="underline underline-offset-2 hover:text-on-night">
+                  <a href="#sources" className="underline underline-offset-2 hover:text-ink">
                     Sources
                   </a>
                 </p>
@@ -236,14 +235,14 @@ export function Hero({
               type="button"
               onClick={() => setMore((m) => !m)}
               aria-expanded={more}
-              className="press flex w-full items-center justify-between rounded-lg border border-on-night/20 px-4 py-3 text-left text-sm font-semibold text-on-night hover:border-on-night/40"
+              className="press flex w-full items-center justify-between rounded-lg border border-line px-4 py-3 text-left text-sm font-semibold text-ink hover:border-ink-3"
             >
               Allowances, bonus, overtime, Tier 3, pay month
               <ChevronDown className={cx("h-5 w-5 shrink-0 transition-transform duration-500 ease-[var(--ease-spring)]", more && "rotate-180")} />
             </button>
             <div className={cx("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-out-quint)]", more ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
               <div className="min-h-0 overflow-hidden" inert={!more}>
-                <div className="mt-3 grid gap-4 rounded-xl bg-card p-4 text-ink sm:grid-cols-2">
+                <div className="mt-3 grid gap-4 rounded-xl border border-line bg-card p-4 text-ink sm:grid-cols-2">
                   <AmountInput label="Allowances" hint="Taxable cash: transport, rent, fuel…" value={inputs.allowances} onChange={(v) => set({ allowances: v })} />
                   <div>
                     <label htmlFor="month" className="mb-1.5 block text-sm font-medium text-ink-2">

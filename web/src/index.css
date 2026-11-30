@@ -4,9 +4,9 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* See DESIGN.md. Kente night: a near-black field, kente gold as the one
-   accent, and the green, gold and red of the cloth (and the flag) as thin
-   stripes. Every other colour carries a meaning and keeps it everywhere.
+/* See DESIGN.md. Plain white in light mode and near-black in dark, with the
+   green, gold and red of kente cloth (and the flag) as the meaning colours
+   and a thin stripe under the wordmark. Every other colour carries a meaning and keeps it everywhere.
    Both faces were checked to contain the cedi sign. */
 @theme {
   --font-display: "Bricolage Grotesque Variable", "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
@@ -21,6 +21,7 @@
   --color-line: var(--line);
   --color-gold: var(--gold);
   --color-gold-deep: var(--gold-deep);
+  --color-gold-text: var(--gold-text);
   --color-kente-green: var(--kente-green);
   --color-kente-red: var(--kente-red);
   --color-night: var(--night);
@@ -56,7 +57,7 @@
 }
 
 :root {
-  --cream: #faf8f3;
+  --cream: #ffffff;
   --card: #ffffff;
   --well: #f1eee6;
   --ink: #141414;
@@ -65,6 +66,8 @@
   --line: #e6e2d8;
   --gold: #f2b705;
   --gold-deep: #c99600;
+  --gold-text: #8a6200;
+  --coin: #ddd4bf;
   --night: #141414;
   --on-night: #ffffff;
   --kente-green: #1f9d55;
@@ -78,7 +81,7 @@
 }
 
 [data-theme="dark"] {
-  --cream: #101010;
+  --cream: #0b0b0b;
   --card: #1a1a19;
   --well: #242422;
   --ink: #f5f3ee;
@@ -87,6 +90,8 @@
   --line: #2e2d2a;
   --gold: #f2b705;
   --gold-deep: #c99600;
+  --gold-text: #f2b705;
+  --coin: #e9e2cf;
   --night: #060606;
   --on-night: #ffffff;
   --kente-green: #2fb768;
@@ -135,11 +140,7 @@ label {
   outline-color: var(--gold);
 }
 
-/* Forms inside a light panel on the black field keep the ink focus ring;
-   the headline salary shows focus with its underline instead. */
-.on-night .bg-card :focus-visible {
-  outline-color: var(--ink);
-}
+/* The headline salary shows focus with its underline instead of a ring. */
 #basic:focus-visible {
   outline: none;
 }
@@ -263,7 +264,7 @@ label {
   transform: translateY(calc(var(--t) * (1 - var(--t)) * -360%)) scale(calc(1 + var(--t) * (1 - var(--t)) * 0.9));
 }
 .coin {
-  background: #e9e2cf;
+  background: var(--coin);
   box-shadow:
     inset 0 -2px 0 rgb(0 0 0 / 0.22),
     inset 0 0 0 1px rgb(0 0 0 / 0.1);

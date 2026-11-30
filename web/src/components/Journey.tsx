@@ -131,14 +131,14 @@ export function Journey({ slip }: { slip: Slip }) {
       {/* Pile labels, there from the start so every coin has somewhere to go */}
       <div className="relative mb-2 h-10 text-xs font-bold sm:text-sm">
         <div className="absolute left-0 whitespace-nowrap">
-          <p className="text-gold">To SSNIT</p>
-          <p className="sv jv-fade tnum font-semibold text-on-night/80" style={v(0.2, 0.08)}>
+          <p className="text-gold-text">To SSNIT</p>
+          <p className="sv jv-fade tnum font-semibold text-ink-2" style={v(0.2, 0.08)}>
             GH₵{formatCedis(pensionAmount)}
           </p>
         </div>
         <div className="absolute right-0 text-right whitespace-nowrap">
-          <p className="text-kente-red">To GRA</p>
-          <p className="sv jv-fade tnum font-semibold text-on-night/80" style={v(0.62, 0.08)}>
+          <p className="text-paye">To GRA</p>
+          <p className="sv jv-fade tnum font-semibold text-ink-2" style={v(0.62, 0.08)}>
             GH₵{formatCedis(taxAmount)}
           </p>
         </div>
@@ -201,7 +201,7 @@ export function Journey({ slip }: { slip: Slip }) {
       type="button"
       onClick={() => document.getElementById("tools")?.scrollIntoView({ behavior: "smooth" })}
       className={cx(
-        "press mt-5 items-center gap-2 rounded-lg border border-on-night/25 px-3 py-1.5 text-sm font-medium text-on-night/80 hover:bg-on-night/10",
+        "press mt-5 items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-ink-2 hover:bg-well",
         className,
       )}
     >
@@ -211,13 +211,13 @@ export function Journey({ slip }: { slip: Slip }) {
 
   if (reduced) {
     return (
-      <section className="bg-night px-4 py-16 text-on-night sm:px-6" aria-label="Where your pay goes" style={{ "--p": 1 } as CSSProperties}>
+      <section className="bg-cream px-4 py-16 text-ink sm:px-6" aria-label="Where your pay goes" style={{ "--p": 1 } as CSSProperties}>
         <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:items-center">
           <ol className="space-y-6">
             {steps.map((s) => (
               <li key={s.title}>
                 <h3 className="font-display text-2xl font-bold">{s.title}</h3>
-                <p className="mt-1 text-on-night/70">{s.body}</p>
+                <p className="mt-1 text-ink-2">{s.body}</p>
               </li>
             ))}
           </ol>
@@ -228,11 +228,11 @@ export function Journey({ slip }: { slip: Slip }) {
   }
 
   return (
-    <section ref={ref} className="relative h-[400vh] bg-night text-on-night" aria-label="Where your pay goes">
+    <section ref={ref} className="relative h-[400vh] bg-cream text-ink" aria-label="Where your pay goes">
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-16">
           <div className="min-w-0">
-            <p className="tnum text-sm font-semibold text-on-night/50">
+            <p className="tnum text-sm font-semibold text-ink-3">
               {step + 1} of {steps.length}
             </p>
             <div className="relative mt-2 min-h-[8.5rem] sm:min-h-[11rem]" aria-live="polite">
@@ -246,16 +246,16 @@ export function Journey({ slip }: { slip: Slip }) {
                   )}
                 >
                   <h2 className="font-display text-[2.1rem] leading-[0.95] font-extrabold tracking-[-0.03em] sm:text-6xl">{s.title}</h2>
-                  <p className="mt-3 max-w-md text-base text-on-night/75 sm:text-lg">{s.body}</p>
+                  <p className="mt-3 max-w-md text-base text-ink-2 sm:text-lg">{s.body}</p>
                 </div>
               ))}
             </div>
             <div className="mt-3 sm:mt-6">
-              <p className="text-sm font-medium text-on-night/60">Left with you, of every cedi</p>
-              <p className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em] text-kente-green sm:text-6xl">
+              <p className="text-sm font-medium text-ink-3">Left with you, of every cedi</p>
+              <p className="font-display text-4xl leading-none font-extrabold tracking-[-0.03em] text-keep sm:text-6xl">
                 <NumberFlow value={steps[step].left} className="tnum" /> <span className="text-2xl sm:text-3xl">pesewas</span>
               </p>
-              <p className="mt-2 text-sm text-on-night/60">
+              <p className="mt-2 text-sm text-ink-3">
                 <Cedis value={steps[step].month} /> a month
               </p>
             </div>

@@ -49,15 +49,17 @@ its reason.
    figures. Instrument Sans, Manrope, Onest, Sora and Instrument Serif lack ₵
    and would have broken every amount. Headlines are set big and tight, around
    72px on desktop. The take-home figure is the biggest thing on the page.
-3. **Colour: Kente night.** The opening screen is a near-black field
-   (#141414) with white type. The three kente colours each have one job everywhere:
+3. **Colour: kente on plain white.** The page is plain white in light mode
+   and near-black (#0B0B0B) in dark mode, following the phone's setting.
+   An earlier "Kente night" version kept a black top section in both modes,
+   which made the light theme a toggle that changed almost nothing. The three kente colours each have one job everywhere:
    green (#1F9D55) is what you keep, red (#D7263D) is what goes to GRA, and
    gold (#F2B705) is SSNIT, plus the slider thumb and the "you are here" dot. An earlier marigold version read as washed out.
    - A thin stripe of green, gold and red sits under the "akatua" wordmark.
      That is the mark; it appears nowhere else.
-   - The page follows the phone's light or dark setting. There is no toggle,
-     because the black hero is the same in both.
-   - Below the hero, the page is a warm off-white with black ink.
+   - Text in gold, green or red uses darker shades on white (#8A6200,
+     #178A4A, #D7263D) and the full kente shades on black, so it passes
+     WCAG AA in both. Bars and coins use the full shades in both.
    - Meaning colours stay the same everywhere: green is take-home, red is
      PAYE, gold is SSNIT, violet is Tier 3, and blue is the flat tax on bonus
      and overtime.
@@ -149,3 +151,12 @@ owner also found the stacked-box scroll story unattractive. The changes:
 - The theme toggle and the coin logo went. The tabs got plain names (Tax
   bands, Old vs new, Work backwards, Employers) and wrap on a phone. The tool
   panels lost their card and their letter-spaced capitals.
+
+## Third review, 30 November 2026
+
+Scores 6, 5 and 5 (designer, accountant, critic), against 7, 6, 7 and then
+6, 5, 6. All three named the coin story as the best idea on the site. The
+critic's strongest remaining tell was the black top section in light mode, which the owner
+asked to change at the same time: light mode is now white throughout. The
+take-home figure is now clearly bigger than the salary input, and the pencil
+icon went.
