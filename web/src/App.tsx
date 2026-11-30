@@ -7,26 +7,28 @@ import { PrintSlip } from "./components/PrintSlip";
 import { Tools } from "./components/Tools";
 import { run, thisMonth, type Inputs } from "./lib/pay";
 
-const SAVED = "akatua-basic";
+const SAVED = { basic: "akatua-basic", allowances: "akatua-allowances" } as const;
 
-/** A shared link (?basic=5000) wins; then the salary last typed on this
- * device; then GH₵ 5,000. Stored only in this browser. */
-function startingBasic(): number {
-  const fromLink = Number(new URLSearchParams(location.search).get("basic"));
-  if (Number.isFinite(fromLink) && fromLink > 0 && fromLink < 10_000_000) return Math.round(fromLink * 100);
+/** A shared link (?basic=5000&allowances=800) wins; then what was last typed
+ * on this device; then the fallback. Stored only in this browser. */
+function starting(field: keyof typeof SAVED, fallback: number): number {
+  const raw = new URLSearchParams(location.search).get(field);
+  const fromLink = Number(raw);
+  if (raw !== null && Number.isFinite(fromLink) && fromLink >= 0 && fromLink < 10_000_000) return Math.round(fromLink * 100);
+  if (field === "allowances" && new URLSearchParams(location.search).has("basic")) return 0;
   try {
-    const saved = Number(localStorage.getItem(SAVED));
-    if (Number.isFinite(saved) && saved > 0) return saved;
+    const saved = Number(localStorage.getItem(SAVED[field]));
+    if (Number.isFinite(saved) && saved >= 0 && localStorage.getItem(SAVED[field]) !== null) return saved;
   } catch {
     // storage can be blocked; fall through
   }
-  return 500000;
+  return fallback;
 }
 
 const START: Inputs = {
   month: thisMonth(),
-  basic: startingBasic(),
-  allowances: 0,
+  basic: starting("basic", 500000),
+  allowances: starting("allowances", 0),
   bonus: 0,
   bonusEarlier: 0,
   overtime: 0,
@@ -41,11 +43,12 @@ export default function App() {
   const result = useMemo(() => run(inputs), [inputs]);
   useEffect(() => {
     try {
-      localStorage.setItem(SAVED, String(inputs.basic));
+      localStorage.setItem(SAVED.basic, String(inputs.basic));
+      localStorage.setItem(SAVED.allowances, String(inputs.allowances));
     } catch {
       // private windows can refuse storage
     }
-  }, [inputs.basic]);
+  }, [inputs.basic, inputs.allowances]);
 
   return (
     <>

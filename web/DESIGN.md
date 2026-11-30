@@ -160,3 +160,9 @@ critic's strongest remaining tell was the black top section in light mode, which
 asked to change at the same time: light mode is now white throughout. The
 take-home figure is now clearly bigger than the salary input, and the pencil
 icon went.
+
+Afterwards, allowances moved onto the first screen, under the salary. The
+accountant reviewer raised it in all three rounds: most Ghanaian payslips
+carry taxed transport or housing allowances, so a basic-only figure was wrong
+for most people. Shared links carry both amounts
+(`?basic=5000&allowances=1000`), and both are remembered in the browser.

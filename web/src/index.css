@@ -140,8 +140,8 @@ label {
   outline-color: var(--gold);
 }
 
-/* The headline salary shows focus with its underline instead of a ring. */
-#basic:focus-visible {
+/* Amounts typed onto the page show focus with their underline, not a ring. */
+.page-amount:focus-visible {
   outline: none;
 }
 

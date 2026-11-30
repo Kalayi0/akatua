@@ -83,44 +83,72 @@ function SeptemberLine({ inputs, slip }: { inputs: Inputs; slip: Slip }) {
 }
 
 function shareLink(slip: Slip): string {
-  const page = `${location.origin}${location.pathname}?basic=${slip.pay.basic / 100}`;
+  const allow = slip.pay.allowances;
+  const page = `${location.origin}${location.pathname}?basic=${slip.pay.basic / 100}${allow ? `&allowances=${allow / 100}` : ""}`;
+  const pay = `a basic salary of GH₵${formatCedis(slip.pay.basic)}${allow ? ` plus GH₵${formatCedis(allow)} in allowances` : ""}`;
   const text =
-    `On a basic salary of GH₵${formatCedis(slip.pay.basic)} I take home GH₵${formatCedis(slip.net)} a month ` +
+    `On ${pay} I take home GH₵${formatCedis(slip.net)} a month ` +
     `after PAYE and SSNIT (${monthName(slip.pay.pay_date)}). Work out yours: ${page}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
-/** The salary, typed straight into the headline. */
-function HeadlineAmount({ value, onChange }: { value: number; onChange: (pesewas: number) => void }) {
+/** An amount typed straight onto the page: the salary as the headline, and
+ * allowances just under it in a smaller size. */
+function PageAmount({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+  size,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  value: number;
+  onChange: (pesewas: number) => void;
+  size: "lg" | "md";
+}) {
   const { text, error, change } = useAmountText(value, onChange);
+  const lg = size === "lg";
   return (
     <div>
-      <label htmlFor="basic" className="text-sm font-semibold text-ink-3">
-        Your basic salary, a month
+      <label htmlFor={id} className="text-sm font-semibold text-ink-3">
+        {label}
       </label>
       <div
         className={cx(
-          "group mt-1 flex items-baseline gap-2 border-b-2 border-dashed pb-1 transition-colors duration-200 focus-within:border-solid",
+          "mt-1 flex items-baseline gap-2 border-dashed pb-1 transition-colors duration-200 focus-within:border-solid",
+          lg ? "border-b-2" : "border-b",
           error ? "border-paye" : "border-line focus-within:border-ink",
         )}
       >
-        <span className="font-display text-xl font-extrabold text-ink-3 sm:text-3xl">GH₵</span>
+        <span className={cx("font-display font-extrabold text-ink-3", lg ? "text-xl sm:text-3xl" : "text-base sm:text-xl")}>GH₵</span>
         <input
-          id="basic"
+          id={id}
           inputMode="decimal"
           autoComplete="off"
           placeholder="0"
           value={text}
           aria-invalid={!!error}
-          aria-describedby={error ? "basic-e" : undefined}
+          aria-describedby={error ? `${id}-e` : hint ? `${id}-h` : undefined}
           onChange={(e) => change(e.target.value)}
-          className="tnum w-full min-w-0 bg-transparent font-display text-[2.1rem] leading-none font-extrabold tracking-[-0.03em] text-ink outline-none placeholder:text-ink-3/60 sm:text-6xl"
+          className={cx(
+            "page-amount tnum w-full min-w-0 bg-transparent font-display leading-none font-extrabold tracking-[-0.03em] text-ink outline-none placeholder:text-ink-3/60",
+            lg ? "text-[2.1rem] sm:text-6xl" : "text-2xl sm:text-4xl",
+          )}
         />
       </div>
-      {error && (
-        <p id="basic-e" role="alert" className="mt-1.5 text-sm text-paye">
+      {error ? (
+        <p id={`${id}-e`} role="alert" className="mt-1.5 text-sm text-paye">
           {error}
         </p>
+      ) : (
+        hint && (
+          <p id={`${id}-h`} className="mt-1.5 text-xs text-ink-3">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );
@@ -151,7 +179,7 @@ export function Hero({
     <section id="top" className="bg-cream pb-14 text-ink sm:pb-20">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-4 pt-4 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
         <div className="min-w-0">
-          <HeadlineAmount value={inputs.basic} onChange={(v) => set({ basic: v })} />
+          <PageAmount id="basic" size="lg" label="Your basic salary, a month" value={inputs.basic} onChange={(v) => set({ basic: v })} />
           <input
             type="range"
             min={0}
@@ -177,6 +205,17 @@ export function Hero({
                 {c.toLocaleString("en-GB")}
               </button>
             ))}
+          </div>
+
+          <div className="mt-6">
+            <PageAmount
+              id="allowances"
+              size="md"
+              label="Plus allowances, a month"
+              hint="Transport, rent, fuel and other cash allowances. They are taxed like salary, but SSNIT is only on basic."
+              value={inputs.allowances}
+              onChange={(v) => set({ allowances: v })}
+            />
           </div>
 
           <div className="mt-8 sm:mt-10" aria-live="polite">
@@ -237,13 +276,12 @@ export function Hero({
               aria-expanded={more}
               className="press flex w-full items-center justify-between rounded-lg border border-line px-4 py-3 text-left text-sm font-semibold text-ink hover:border-ink-3"
             >
-              Allowances, bonus, overtime, Tier 3, pay month
+              Bonus, overtime, Tier 3, pay month
               <ChevronDown className={cx("h-5 w-5 shrink-0 transition-transform duration-500 ease-[var(--ease-spring)]", more && "rotate-180")} />
             </button>
             <div className={cx("grid transition-[grid-template-rows,opacity] duration-500 ease-[var(--ease-out-quint)]", more ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
               <div className="min-h-0 overflow-hidden" inert={!more}>
                 <div className="mt-3 grid gap-4 rounded-xl border border-line bg-card p-4 text-ink sm:grid-cols-2">
-                  <AmountInput label="Allowances" hint="Taxable cash: transport, rent, fuel…" value={inputs.allowances} onChange={(v) => set({ allowances: v })} />
                   <div>
                     <label htmlFor="month" className="mb-1.5 block text-sm font-medium text-ink-2">
                       Pay month

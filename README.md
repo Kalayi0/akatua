@@ -55,8 +55,8 @@ plus a total, and prints what is due to GRA, SSNIT and the Tier 2 trustee.
 [`web/`](web) is a React + TypeScript site built with Vite and Tailwind. The
 design decisions, and the research behind them, are in
 [`web/DESIGN.md`](web/DESIGN.md). You type your salary straight into the
-headline, and what reaches your account rolls into place beneath it, digit by
-digit. Beside it are where the rest goes, how the September bands changed
+headline and your allowances just under it, and what reaches your account
+rolls into place beneath them, digit by digit. Beside it are where the rest goes, how the September bands changed
 your pay, and a WhatsApp share button. Scrolling on, "Follow your cedi" shows
 your pay as 100 coins and shares them out between SSNIT, GRA and you. One set
 of tabs holds the rest:
