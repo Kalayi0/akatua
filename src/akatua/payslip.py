@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from akatua import rates
-from akatua.money import round_half_up
+from akatua.money import format_cedis, round_half_up
 from akatua.paye import BandCharge, charge_by_band, graduated_tax
 
 
@@ -97,6 +97,11 @@ def compute(pay: Pay) -> Payslip:
     tier2 = ssnit_employee + ssnit_employer - tier1
     if pay.basic > cap.monthly:
         lines.append(Line("Basic above SSNIT cap", pay.basic - cap.monthly, "no SSNIT on this"))
+    if 0 < pay.basic < cap.minimum:
+        warnings.append(
+            f"Basic is below SSNIT's minimum insurable earnings for {cap.year}"
+            f" (GH₵{format_cedis(cap.minimum)}); SSNIT expects contributions on at least that"
+        )
     if not cap.verified:
         warnings.append(f"SSNIT cap for {cap.year} is not verified against SSNIT ({cap.source})")
 

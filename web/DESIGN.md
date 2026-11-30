@@ -117,8 +117,10 @@ What changed as a result:
   `</>` icon and the footer stripe went. Headings dropped the full stops.
 - The tools tabs became plain text with an underline. Pill buttons became
   squarer, and the cards' radius came down.
-- The September verdict moved into the calculator card, where it is labelled
-  an estimate.
+- The September verdict moved into the calculator card.
+- The repeated "not yet checked" notes went once the figures behind them were
+  checked against GRA's and SSNIT's own pages (30 November 2026). One dated
+  line under the result says so, and the footer lists the sources.
 - "Tested against 400 payslips" went. Those were 400 generated cases checking
   the browser against the Python, not real payslips.
 - The cedi story gained labels for thin bands, a clean ending with the tax

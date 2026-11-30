@@ -6,6 +6,10 @@ import ratesJson from "../data/rates.json";
 
 export const rates = ratesJson as Rates;
 
+/** When every table and cap in rates.json was last read against GRA's and
+ * SSNIT's own pages. Update it with the sources in src/akatua/rates.py. */
+export const RATES_CHECKED = "30 November 2026";
+
 export interface Inputs {
   month: string; // "YYYY-MM"
   basic: number; // pesewas

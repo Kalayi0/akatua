@@ -2,7 +2,7 @@ import { ChevronDown, MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Slip } from "../lib/akatua.js";
 import { usePrefersReducedMotion } from "../lib/hooks";
-import { cedisToSlider, formatCedis, monthName, run, sliderToCedis, type Inputs } from "../lib/pay";
+import { RATES_CHECKED, cedisToSlider, formatCedis, monthName, run, sliderToCedis, type Inputs } from "../lib/pay";
 import { AmountInput, Cedis, Percent, cx } from "./ui";
 
 const QUICK = [1500, 3000, 5000, 10000, 25000];
@@ -79,8 +79,7 @@ function SeptemberLine({ inputs, slip }: { inputs: Inputs; slip: Slip }) {
           </strong>{" "}
           a month than under the bands before 1 September.
         </>
-      )}{" "}
-      <span className="text-ink-3">Estimate: the old table is not yet checked against GRA.</span>
+      )}
     </p>
   );
 }
@@ -182,6 +181,12 @@ export function Hero({
                 <>
                   <Breakdown slip={slip} />
                   <SeptemberLine inputs={inputs} slip={slip} />
+                  <p className="mt-3 text-xs text-ink-3">
+                    Rates checked against GRA and SSNIT on {RATES_CHECKED}.{" "}
+                    <a href="#sources" className="underline underline-offset-2 hover:text-ink">
+                      Sources
+                    </a>
+                  </p>
                   <a
                     href={shareLink(slip)}
                     target="_blank"

@@ -97,15 +97,22 @@ node --test tests/web.test.mjs           # from the repository root
 Every rate lives in [`src/akatua/rates.py`](src/akatua/rates.py) with its
 effective dates and its source. Every figure is also marked **verified**
 (copied from the authority that publishes it) or not. When an unverified
-figure is used, a warning goes on the payslip.
+figure is used, a warning goes on the payslip. All of them were last checked
+on 30 November 2026.
 
 | | from | verified |
 |---|---|---|
-| PAYE bands from 1 Sep 2026 | [GRA PAYE page](https://gra.gov.gh/domestic-tax/tax-types/paye/), Act 1178, read 28 Nov 2026 | yes |
-| PAYE bands 2024 to Aug 2026 | GRA 2024 table as republished | **no** |
+| PAYE bands from 1 Sep 2026 | [GRA PAYE page](https://gra.gov.gh/domestic-tax/tax-types/paye/), Act 1178 | yes |
+| PAYE bands 2024 to Aug 2026 | [GRA notice on Act 1111](https://gra.gov.gh/implementation-of-new-tax-laws-and-amendments/), annual bands ÷ 12 | yes |
 | Bonus, overtime, non-resident, Tier 3 rules | GRA PAYE page | yes |
 | SSNIT 5.5% / 13%, Tier 1 13.5% / Tier 2 5% | National Pensions Act, 2008 (Act 766) | yes |
-| SSNIT maximum insurable earnings 2025, 2026 | payroll guides citing SSNIT | **no** |
+| SSNIT maximum and minimum insurable earnings 2025, 2026 | [SSNIT public notice, 13 Jan 2026](https://www.ssnit.org.gh/wp-content/uploads/2026/01/Public-Notice-Min-Max-Insurable.pdf) | yes |
+
+Two things the sources leave open. GRA's notice says the top 2024 band starts
+above GH₵600,000 a year, but its band widths add up to GH₵605,000; Akatua
+follows the widths. And SSNIT's minimum contribution (GH₵79.40) is not
+exactly 13.5% of its minimum insurable earnings (GH₵587.80), so a basic
+salary below the minimum is flagged on the payslip rather than topped up.
 
 A month that no table covers is an error, not a guess.
 

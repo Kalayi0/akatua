@@ -56,8 +56,18 @@ RESIDENT_TABLES: tuple[TaxTable, ...] = (
             ("30,520", "30"),
             (None, "35"),
         ),
-        source="GRA monthly PAYE table for 2024; widely republished, not re-checked against GRA",
-        verified=False,
+        # GRA gives this table as annual bands: 5,880 / 1,320 / 1,560 / 38,000 /
+        # 192,000 / 366,240, then 35%. These are those divided by twelve
+        # (38,000 / 12 rounded to the pesewa). GRA's notice says the top band
+        # starts above 600,000 a year, but its own widths add up to 605,000;
+        # the widths are what the tax is worked from.
+        source=(
+            "https://gra.gov.gh/implementation-of-new-tax-laws-and-amendments/"
+            " (Income Tax (Amendment) (No. 2) Act, 2023, Act 1111, from 1 January 2024),"
+            " read 2026-11-30; replaced from 1 September 2026 by Act 1178 per"
+            " https://gra.gov.gh/domestic-tax/tax-types/paye/"
+        ),
+        verified=True,
     ),
     TaxTable(
         name="Resident individuals, from September 2026",
@@ -74,7 +84,7 @@ RESIDENT_TABLES: tuple[TaxTable, ...] = (
         ),
         source=(
             "https://gra.gov.gh/domestic-tax/tax-types/paye/"
-            " (Income Tax (Amendment) Act, 2026, Act 1178), read 2026-11-28"
+            " (Income Tax (Amendment) Act, 2026, Act 1178), read 2026-11-30"
         ),
         verified=True,
     ),
@@ -115,17 +125,26 @@ SSNIT_TIER1_RATE = percent("13.5")
 @dataclass(frozen=True)
 class InsurableCap:
     year: int
-    monthly: int  # pesewas
+    monthly: int  # pesewas: maximum insurable earnings
+    minimum: int  # pesewas: minimum insurable earnings
     source: str
     verified: bool
 
 
+SSNIT_NOTICE_2026 = (
+    "https://www.ssnit.org.gh/wp-content/uploads/2026/01/Public-Notice-Min-Max-Insurable.pdf"
+    " (SSNIT public notice, 13 January 2026), read 2026-11-30"
+)
+
 # Maximum insurable earnings: basic salary above this attracts no SSNIT.
-# SSNIT announces it each year. These figures are from payroll guides, not
-# from SSNIT itself, and are marked so until checked.
+# Minimum insurable earnings: SSNIT expects contributions on at least this
+# much, which follows the national minimum wage. SSNIT's notice for 2026 gives
+# both figures for 2026 and the 2025 figures they replaced. Its minimum
+# contribution (GH₵79.40) is not exactly 13.5% of GH₵587.80 (GH₵79.35), so
+# Akatua flags a basic below the minimum rather than guessing how SSNIT rounds.
 INSURABLE_CAPS: tuple[InsurableCap, ...] = (
-    InsurableCap(2025, parse_cedis("61,000"), "payroll guides citing SSNIT, 2025", False),
-    InsurableCap(2026, parse_cedis("69,000"), "payroll guides citing SSNIT, 2026", False),
+    InsurableCap(2025, parse_cedis("61,000"), parse_cedis("539.19"), SSNIT_NOTICE_2026, True),
+    InsurableCap(2026, parse_cedis("69,000"), parse_cedis("587.80"), SSNIT_NOTICE_2026, True),
 )
 
 

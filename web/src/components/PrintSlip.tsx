@@ -162,14 +162,14 @@ export function PrintSlip({ slip }: { slip: Slip | null }) {
             </li>
           ))}
           {slip.warnings.map((w) => (
-            <li key={w}>{w} Treat it as close, not certain.</li>
+            <li key={w}>{w}</li>
           ))}
         </ul>
       )}
 
       <footer className="ps-foot">
         Worked out on {today}
-        {slip.table ? ` from GRA's PAYE table (${slip.table.name})` : ""}. An estimate, not tax advice. kalayi0.github.io/akatua
+        {slip.table ? ` from GRA's PAYE table (${slip.table.name})` : ""}. A calculation, not tax advice. kalayi0.github.io/akatua
       </footer>
     </article>
   );

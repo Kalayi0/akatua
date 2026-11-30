@@ -83,7 +83,7 @@ export function PayslipPanel({ slip }: { slip: Slip }) {
         {(slip.lines.length > 0 || slip.warnings.length > 0) && (
           <ul className="w-full space-y-1 pt-2 text-sm text-ink-3">
             {slip.lines.map((l) => <li key={l.label}>• {l.label}: GH₵{formatCedis(l.amount)}, {l.note}.</li>)}
-            {slip.warnings.map((w) => <li key={w}>• {w} Treat it as close, not certain.</li>)}
+            {slip.warnings.map((w) => <li key={w}>• {w}</li>)}
           </ul>
         )}
       </div>

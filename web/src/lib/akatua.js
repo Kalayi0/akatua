@@ -123,6 +123,11 @@ export function compute(rates, pay) {
   if (p.basic > cap.monthly) {
     lines.push({ label: "Basic above SSNIT cap", amount: p.basic - cap.monthly, note: "no SSNIT on this" });
   }
+  if (p.basic > 0 && p.basic < cap.minimum) {
+    warnings.push(
+      `Basic is below SSNIT's minimum insurable earnings for ${cap.year} (GH₵${formatCedis(cap.minimum)}). SSNIT expects contributions on at least that.`,
+    );
+  }
   if (!cap.verified) {
     warnings.push(`The SSNIT cap for ${cap.year} has not been checked against SSNIT itself.`);
   }

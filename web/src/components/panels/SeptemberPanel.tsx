@@ -72,7 +72,7 @@ export function SeptemberPanel({ inputs }: { inputs: Inputs }) {
           ))}
         </svg>
         <p className="mt-3 text-xs text-ink-3">
-          The gold dot is you. The pre-September table comes from republished GRA figures not yet checked against GRA itself, so read this as a close estimate.
+          The gold dot is you. Both tables are GRA's: Act 1111 bands until 31 August 2026, Act 1178 bands from 1 September.
         </p>
       </figure>
     </div>

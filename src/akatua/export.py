@@ -47,7 +47,13 @@ def rates_document() -> dict:
             for t in rates.RESIDENT_TABLES
         ],
         "insurable_caps": [
-            {"year": c.year, "monthly": c.monthly, "source": c.source, "verified": c.verified}
+            {
+                "year": c.year,
+                "monthly": c.monthly,
+                "minimum": c.minimum,
+                "source": c.source,
+                "verified": c.verified,
+            }
             for c in rates.INSURABLE_CAPS
         ],
         "per_mille": {

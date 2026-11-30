@@ -21,7 +21,7 @@ export interface ResidentTable {
 
 export interface Rates {
   resident_tables: ResidentTable[];
-  insurable_caps: { year: number; monthly: number; source: string; verified: boolean }[];
+  insurable_caps: { year: number; monthly: number; minimum: number; source: string; verified: boolean }[];
   per_mille: Record<string, number>;
   overtime_annual_income_limit: number;
 }

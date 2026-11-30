@@ -1,4 +1,5 @@
 import datetime as dt
+from dataclasses import replace
 
 import pytest
 from hypothesis import given
@@ -81,8 +82,22 @@ def test_non_resident_is_flat():
     assert slip.bands == []
 
 
-def test_unverified_figures_are_warned_about():
-    assert compute(Pay(dt.date(2025, 3, 31), basic=c("3,000"))).warnings
+def test_checked_figures_raise_no_warnings():
+    assert compute(Pay(dt.date(2025, 3, 31), basic=c("3,000"))).warnings == []
+    assert compute(Pay(OCT_2026, basic=c("3,000"))).warnings == []
+
+
+def test_basic_below_ssnit_minimum_insurable_earnings_is_flagged():
+    # SSNIT's minimum for 2026 is GH₵587.80
+    assert any("minimum insurable" in w for w in compute(Pay(OCT_2026, basic=c("500"))).warnings)
+    assert compute(Pay(OCT_2026, basic=c("587.80"))).warnings == []
+
+
+def test_unchecked_figures_are_warned_about(monkeypatch):
+    from akatua import rates
+
+    unchecked = tuple(replace(cap, verified=False) for cap in rates.INSURABLE_CAPS)
+    monkeypatch.setattr(rates, "INSURABLE_CAPS", unchecked)
     assert any("SSNIT" in w for w in compute(Pay(OCT_2026, basic=c("3,000"))).warnings)
 
 
